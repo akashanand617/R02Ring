@@ -34,6 +34,16 @@ RT02_MAX_MG = 32_767 * RT02_MG_PER_COUNT
 RT02_GESTURE_FIRMWARE = frozenset({
     "RT02CR_3.12.07_260514",
     "RT02CR_3.12.00_251205",
+    "RT02CR_3.12.91_260428",  # R02_D507: factory 3.12.01 + 25 Hz period only
+    "RT02CR_3.12.92_260428",  # R02_D507: 3.12.91 + accel-only raw notifications
+})
+# R02_D507's 25 Hz builds keep the factory accelerometer idle, which freezes a
+# still ring's stream (measured 2026-10-11: 1 distinct value in 15 s). The
+# volatile 3B wake/hold measured 139/143 distinct at 25.1 Hz, so live sessions
+# send it until the idle guard is in firmware.
+HOST_MOTION_HOLD_FIRMWARE = frozenset({
+    "RT02CR_3.12.91_260428",
+    "RT02CR_3.12.92_260428",
 })
 RT12_GESTURE_FIRMWARE = frozenset({
     "RT12COL_1.00.01_260927",
@@ -248,3 +258,7 @@ def gesture_lease_renewal_interval(firmware: str | None) -> float | None:
     """Host renewal cadence for exact firmware with a verified A1 04 lease path."""
     fw = (firmware or "").strip()
     return GESTURE_LEASE_RENEWAL_INTERVAL_S if fw in LEASE_ONLY_GESTURE_FIRMWARE else None
+
+
+def needs_host_motion_hold(firmware: str | None) -> bool:
+    return (firmware or "").strip() in HOST_MOTION_HOLD_FIRMWARE

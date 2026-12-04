@@ -210,6 +210,23 @@ struct SettingsScreen: View {
                 infoRow("Device", model.ring.id)
                 infoRow("Hardware", model.ring.hardware)
                 infoRow("Firmware", model.ring.firmware)
+                if !model.firmwareSightings.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Firmware history").labelType(10).foregroundStyle(Tok.muted)
+                        ForEach(model.firmwareSightings) { sighting in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(sighting.firmware).font(.mono(12))
+                                Text("\(sighting.hardware) · \(sighting.classification)")
+                                    .font(.mono(10)).foregroundStyle(Tok.muted)
+                                Text("\(sighting.firstSeen.formatted(date: .abbreviated, time: .omitted))"
+                                     + " – \(sighting.lastSeen.formatted(date: .abbreviated, time: .shortened))"
+                                     + " · \(sighting.connections)×")
+                                    .font(.mono(10)).foregroundStyle(Tok.dim)
+                            }
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                }
                 infoRow("Last sync", model.syncMessage)
                 if let duration = model.lastFirmwareSwitchDuration {
                     infoRow("Last mode switch", String(format: "%.1f s", duration))

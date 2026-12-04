@@ -64,12 +64,26 @@ FLASH_TARGETS = {
     },
 }
 
+# Rings on these factory builds share the hardware string with 3.12.00/3.12.02
+# but not their code or RAM layout, so the generic targets above must never
+# reach them. Only images built from the ring's own read-back body are allowed.
+_D507_IMAGES = frozenset({
+    "e68515bf4f010bb7b6a386f8ce78fd9f315a33a8dc6f1cd22f6ba109e8cdd38b",  # stock 3.12.01 restore
+    "98e7d0485e4494040a9dd2e9ff14931fefd6bbf6ab270f25b451546d3ccd5dc6",  # 3.12.91 25 Hz
+    "eb7a540d94cd01a2bab454a199ab6b1d5292be8fff5787ece1c8a43ef3c7232c",  # 3.12.92 25 Hz accel-only
+})
+LINEAGE_LOCKED_IMAGES = {
+    "RT02CR_3.12.01_260428": _D507_IMAGES,
+    "RT02CR_3.12.91_260428": _D507_IMAGES,
+    "RT02CR_3.12.92_260428": _D507_IMAGES,
+}
+
 # Ring-reported firmware strings, for telling a user which mode they are in.
 # The container's internal version string and what the ring reports over DIS
 # are not always identical, so both known spellings are listed. Anything else
 # is honestly "unknown", never a guess.
-GESTURE_FIRMWARE_STRINGS = {"RT02CR_3.12.07_260514", "RT02CR_3.12.00_251205"}
-STOCK_FIRMWARE_STRINGS = {"RT02CR_3.12.02_260824"}
+GESTURE_FIRMWARE_STRINGS = {"RT02CR_3.12.07_260514", "RT02CR_3.12.00_251205", "RT02CR_3.12.91_260428", "RT02CR_3.12.92_260428"}
+STOCK_FIRMWARE_STRINGS = {"RT02CR_3.12.02_260824", "RT02CR_3.12.01_260428"}
 
 # These exact images are retained for reproducibility and postmortem work, but
 # must never reach the radio again. This check is by content hash, not filename,
@@ -331,6 +345,13 @@ async def flash_connected(client, device_info, image_path: Path, init_type: int,
             f"ring reports {device_info.hardware!r}"
         )
     _emit(progress, stage="fact", name="hardware match", value="OK")
+
+    lineage_images = LINEAGE_LOCKED_IMAGES.get((device_info.firmware or "").strip())
+    if lineage_images is not None and image.sha256 not in lineage_images:
+        raise FlashAborted(
+            f"ring firmware {device_info.firmware!r} accepts only images built from "
+            f"its own installed code; {image.path.name} was built from a different build"
+        )
 
     if has_compatibility_rules(entry):
         if not firmware_is_compatible(entry, device_info.hardware or "",

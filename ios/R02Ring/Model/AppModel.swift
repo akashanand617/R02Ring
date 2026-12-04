@@ -166,6 +166,9 @@ final class AppModel: ObservableObject {
     @Published var liveHeartRate: Int?
     @Published var syncMessage = "Not synced"
     @Published private(set) var firmwareMode: RingFirmwareMode = .unknown
+    /// Every hardware/firmware identity the connected ring has reported, newest first.
+    @Published private(set) var firmwareSightings: [FirmwareSighting] = []
+    private let firmwareHistory = FirmwareHistory()
     @Published private(set) var firmwareFamily: RingHardwareFamily?
     @Published private(set) var unifiedFirmwareInstalled = false
     /// True only after the installed V8 code and every changed source/lease/HID
@@ -173,6 +176,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var ringHIDFirmwareInstalled = false
     /// 0 when unavailable, otherwise the exact fingerprinted A2 wire revision.
     @Published private(set) var ringHIDVersion = 0
+    /// R02_D507 3.12.92 verified: unified A1 control with host hold + optical STOP.
+    private var d507GestureInstalled = false
     @Published private(set) var isFirmwareSwitching = false
     @Published private(set) var firmwareProgress = 0.0
     @Published private(set) var lastFirmwareSwitchDuration: TimeInterval?
@@ -1653,6 +1658,7 @@ final class AppModel: ObservableObject {
                     forKey: self.lastSyncKeyPrefix + deviceID
                 ) as? Date
                 await self.identifyFirmwareMode()
+                self.recordFirmwareSighting(deviceID: deviceID)
                 let returningFromFirmwareSwitch = self.pendingFirmwareTarget == self.firmwareMode
                 if returningFromFirmwareSwitch {
                     // Release the firmware owner before the unified transport
@@ -1878,6 +1884,10 @@ final class AppModel: ObservableObject {
 
         let actualHardware = ringManager.hardware ?? ring.hardware
         let actualFirmware = ringManager.firmware ?? ring.firmware
+        guard !FirmwareIdentity.syncOnlyStockVersions.contains(actualFirmware) else {
+            syncMessage = "Firmware installs are locked for \(actualFirmware): no bundled image was built from it"
+            return
+        }
         guard let family = RingHardwareFamily.route(
             hardware: actualHardware, firmware: actualFirmware
         ) else {
@@ -1971,6 +1981,7 @@ final class AppModel: ObservableObject {
 
     private func identifyFirmwareMode() async {
         unifiedFirmwareInstalled = false
+        d507GestureInstalled = false
         ringHIDFirmwareInstalled = false
         ringHIDVersion = 0
         firmwareFamily = nil
@@ -2153,6 +2164,26 @@ final class AppModel: ObservableObject {
             return
         }
 
+        if ringManager.firmware == FirmwareIdentity.d507GestureVersion {
+            do {
+                if try await d507GestureMatches() {
+                    firmwareMode = .unified
+                    unifiedFirmwareInstalled = true
+                    d507GestureInstalled = true
+                    syncMessage = "R02_D507 3.12.92 verified · Health default, Gesture on demand"
+                    UserDefaults.standard.set(firmwareMode.rawValue, forKey: firmwareModeKey)
+                    return
+                }
+            } catch {}
+            // Unverified: its Health code is still factory, so sync only.
+        }
+        if let version = ringManager.firmware,
+           FirmwareIdentity.syncOnlyStockVersions.contains(version) {
+            firmwareMode = .health
+            syncMessage = "Factory firmware \(version) · health sync only, firmware installs locked"
+            UserDefaults.standard.set(firmwareMode.rawValue, forKey: firmwareModeKey)
+            return
+        }
         if ringManager.firmware == FirmwareIdentity.stockVersion {
             firmwareMode = .health
             UserDefaults.standard.set(firmwareMode.rawValue, forKey: firmwareModeKey)
@@ -2184,6 +2215,45 @@ final class AppModel: ObservableObject {
         }
     }
 
+    private func recordFirmwareSighting(deviceID: String) {
+        guard let hardware = ringManager.hardware, let firmware = ringManager.firmware else {
+            firmwareSightings = firmwareHistory.sightings(deviceID: deviceID)
+            return
+        }
+        let classification: String
+        if d507GestureInstalled {
+            classification = "D507 dual (25 Hz gesture) · verified"
+        } else if FirmwareIdentity.syncOnlyStockVersions.contains(firmware) {
+            classification = "Factory · health sync only"
+        } else if ringHIDVersion > 0 {
+            classification = "Unified V\(ringHIDVersion) · verified"
+        } else {
+            switch firmwareMode {
+            case .health: classification = "Stock health · verified"
+            case .unified: classification = "Unified · verified"
+            case .gesture: classification = "25 Hz gesture · verified"
+            case .unknown: classification = "Unrecognized"
+            }
+        }
+        let change = firmwareHistory.record(deviceID: deviceID, hardware: hardware,
+                                            firmware: firmware, classification: classification)
+        firmwareSightings = firmwareHistory.sightings(deviceID: deviceID)
+        if case let .changed(from, to) = change, pendingFirmwareTarget == nil {
+            syncMessage = "Ring firmware changed: \(from) → \(to)"
+        }
+    }
+
+    private func d507GestureMatches() async throws -> Bool {
+        for (site, expected) in FirmwareIdentity.d507GestureSites {
+            let replies = try await ringManager.requestUART(
+                FirmwareIdentity.readPacket(site), command: 0xcd, timeout: 3
+            ) { _, _ in true }
+            guard let reply = replies.last, reply.count == 16,
+                  reply[1..<(1 + site.length)].elementsEqual(expected) else { return false }
+        }
+        return true
+    }
+
     private func imageMatches(_ image: Data, sites: [FirmwareIdentity.Site]) async throws -> Bool {
         for site in sites {
             let replies = try await ringManager.requestUART(
@@ -2205,7 +2275,8 @@ final class AppModel: ObservableObject {
             || ringManager.firmware == FirmwareIdentity.rt12colUnifiedHIDV10Version
         let transport = A1UnifiedModeTransport(link: ringManager, charging: { [weak self] in
             self?.ring.charging ?? false
-        }, requiresMotionHold: firmwareFamily == .rt12col,
+        }, requiresMotionHold: firmwareFamily == .rt12col || d507GestureInstalled,
+           stopsOpticsOnEntry: d507GestureInstalled,
            firmwareLeaseSeconds: leaseSafeRT12 ? 10 : 0)
         transport.onMotion = { [weak self] packet, session, sequence, time in
             self?.acceptMotionSample(packet, session: session, sequence: sequence, receivedAt: time)

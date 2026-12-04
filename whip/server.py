@@ -33,7 +33,7 @@ from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
-from whip import capture, protocol
+from whip import capture, protocol, ring_profile
 from whip.flashing import (
     FLASH_TARGETS,
     FlashAborted,
@@ -339,7 +339,9 @@ class RingManager:
             await capture.stream(self.client, duration=0, stop=stop,
                                  param=protocol.RAW_ENABLE_ALL,
                                  on_record=self._queue.append, capture=rec, sink=raw_sink,
-                                 motion_hold=engine.signal_profile.family == "rt12col")
+                                 motion_hold=(ring_profile.for_identity(self.info.hardware,
+                                                                        self.info.firmware).family == "rt12col"
+                                              or ring_profile.needs_host_motion_hold(self.info.firmware)))
         except Exception as exc:  # noqa: BLE001 - surface, then settle state
             logger.warning("stream ended: %s", exc)
             await self.broadcast({"type": "error", "message": f"stream ended: {exc}"})
@@ -464,6 +466,20 @@ def build_app(manager: RingManager) -> web.Application:
         return web.json_response(await manager.flash(
             body.get("target", ""), body.get("confirm", "")))
 
+    async def coach(_request: web.Request) -> web.FileResponse:
+        return web.FileResponse(WEB_DIR / "coach.html")
+
+    async def coach_log(request: web.Request) -> web.Response:
+        """Append one cued-gesture result from the coach page (data/live/coach_<session>.jsonl)."""
+        body = await request.json()
+        session = "".join(c for c in str(body.get("session", "")) if c.isalnum() or c in "-_")[:64] or "unknown"
+        row = {k: body.get(k) for k in ("n", "asked", "got", "confidence", "result", "wall")}
+        path = Path("data/live") / f"coach_{session}.jsonl"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a") as out:
+            out.write(json.dumps(row) + "\n")
+        return web.json_response({"ok": True})
+
     async def get_config(_request: web.Request) -> web.Response:
         config = RouterConfig.load()
         return web.json_response({"mappings": config.mappings,
@@ -507,6 +523,8 @@ def build_app(manager: RingManager) -> web.Application:
     app.router.add_get("/api/config", get_config)
     app.router.add_put("/api/config", put_config)
     app.router.add_get("/ws", websocket)
+    app.router.add_get("/coach", coach)
+    app.router.add_post("/api/coach/log", coach_log)
     app.router.add_static("/static", WEB_DIR)
     return app
 

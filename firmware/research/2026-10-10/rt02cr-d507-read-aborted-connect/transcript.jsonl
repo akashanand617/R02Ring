@@ -1,0 +1,2 @@
+{"automatic_retry": false, "flashing": false, "kind": "header", "memory_writes": false, "plan": "rt02cr-installed-partition-v1", "sensor_commands": false, "wall": 1791699007.696447, "warning": "CD01 changes stock bookkeeping; full payload read only after repeated header validation"}
+{"error": "", "kind": "aborted", "retry": false}

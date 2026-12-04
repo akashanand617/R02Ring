@@ -445,6 +445,39 @@ enum R02DFU {
 enum FirmwareIdentity {
     static let stockVersion = "RT02CR_3.12.02_260824"
     static let gestureVersion = "RT02CR_3.12.07_260514"
+    /// Factory RT02CR versions observed on real rings whose code no bundled
+    /// image was built from. Health sync uses the standard UART protocol and is
+    /// allowed; every firmware install is refused, because no bundled image has
+    /// been validated against them.
+    /// 3.12.91 is 3.12.01 with only the raw-motion period byte changed (25 Hz);
+    /// 3.12.92 also drops the non-accel raw notifications. Health code is the
+    /// factory code in both.
+    /// R02_D507 accel-only 25 Hz build (factory 3.12.01 + period byte, three
+    /// non-accel raw notifies NOPed, version text). Its stock A1 handler gives
+    /// Health-default / temporary-Gesture semantics with host 3B hold and a
+    /// host VC30F STOP; there is no firmware lease. Gesture control is enabled
+    /// only after every changed byte reads back as below.
+    static let d507GestureVersion = "RT02CR_3.12.92_260428"
+    static let d507GestureSites: [(site: Site, bytes: [UInt8])] = [
+        (Site(offset: 0x1E48, length: 14), hex("4ff86b46d87401a800bf00bf0bf0")),
+        (Site(offset: 0x1EA4, length: 14), hex("6946c87401a800bf00bf00266946")),
+        (Site(offset: 0x1F62, length: 14), hex("6946c87401a800bf00bf00f0e7fe")),
+        (Site(offset: 0x2240, length: 14), hex("687878703c4804220123d2003e49")),
+        (Site(offset: 0x1EF6, length: 14), hex("20002f7b8200332e31322e39325f")),
+        (Site(offset: 0x7736, length: 14), hex("303243525f00332e31322e39325f")),
+        (Site(offset: 0x90AE, length: 14), hex("303243525f00332e31322e39325f")),
+    ]
+
+    private static func hex(_ string: String) -> [UInt8] {
+        stride(from: 0, to: string.count, by: 2).map {
+            let start = string.index(string.startIndex, offsetBy: $0)
+            return UInt8(string[start..<string.index(start, offsetBy: 2)], radix: 16)!
+        }
+    }
+
+    static let syncOnlyStockVersions: Set<String> = [
+        "RT02CR_3.12.01_260428", "RT02CR_3.12.91_260428", "RT02CR_3.12.92_260428",
+    ]
     static let rt12colStockVersion = "RT12COL_1.00.00_260520"
     static let rt12colUnifiedV1Version = "RT12COL_1.00.01_260927"
     static let rt12colUnifiedV2Version = "RT12COL_1.00.02_260927"
