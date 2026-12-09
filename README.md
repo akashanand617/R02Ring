@@ -3,6 +3,8 @@
 
 **Health tracking and gesture control for the Colmi R02 smart ring.** The iPhone app syncs heart rate, steps, and sleep. On supported custom firmware, a Gesture session streams motion to the phone, where a Core ML model recognizes flicks, snaps, double claps, and waves. A right flick can skip a track and a snap can return the ring to Health mode.
 
+![Product illustration of a black Colmi R02 smart ring with its inner optical sensor illuminated](docs/images/r02-ring.jpg)
+
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![iOS](https://img.shields.io/badge/iOS-17%2B-blue)](ios/R02Ring.xcodeproj) [![Model](https://img.shields.io/badge/model-Core%20ML%20%2F%20PyTorch-green)](docs/GESTURE_MODEL_V2.md)
 <!-- readme-gen:end:hero -->
 
