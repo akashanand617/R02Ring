@@ -58,8 +58,7 @@ struct GestureEventLine: Equatable {
 
 /// Research log with exactly the keys, values and JSON types of
 /// `whip.realtime.EventLog.write` (key order and spacing differ), one object
-/// per line, so `python -m probe.label join --events …/events_*.jsonl` reads
-/// it unchanged. `t_s`/`end_s` are seconds since the stream start, `wall` is
+/// per line. `t_s`/`end_s` are seconds since the stream start, `wall` is
 /// epoch seconds at dispatch, and non-finite numbers are null. The file is
 /// created on the first event; a session without events leaves none.
 @MainActor

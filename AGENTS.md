@@ -1,4 +1,4 @@
-# Whip — working notes
+# R02Ring — working notes
 
 ## RT12COL V10 keyboard-primary HID maps — 2026-09-29
 
@@ -176,8 +176,7 @@ alters the firmware guidance in the other sections. Read
 - Research event log `Documents/GestureEvents/events_*.jsonl` has exactly the
   Python EventLog's nine keys (`name, direction, t_s, confidence, run_length,
   latency_s, end_s, action, wall`), pinned by
-  `tests/test_ios_event_log_contract.py`; `python -m probe.label join` reads it
-  unchanged. `lifecycle_*.jsonl` journals starts/stops, readiness, renewals,
+  `tests/test_ios_event_log_contract.py`. `lifecycle_*.jsonl` journals starts/stops, readiness, renewals,
   stream gaps, mode recovery and slow Apple Music calls.
 - Bugs fixed with this change: (1) entry-window race: a stop that arrives
   during entry (after `A1 04`, before the three-sample gate) is now held and
@@ -1539,10 +1538,7 @@ reviews, tools and all six captures are saved under
   Historical flashing-LED drain was ~0.30 points/minute (~5.56 h extrapolated).
   This short, unmatched comparison does not establish runtime or LED savings.
 
-Project goal: a smart ring emits a gesture when the model does something the
-user dislikes; those gestures become preference data for a LoRA adapter. The
-research question is whether preferences baked into weights hold up better than
-preferences written into a context file as context fills.
+R02Ring develops custom firmware, health tracking, and gesture recognition for the Colmi R02. The coding-preference research lives on [trainin-GRPO](https://github.com/akashanand617/R02Ring/tree/trainin-GRPO).
 
 ---
 
@@ -1552,14 +1548,6 @@ preferences written into a context file as context fills.
 |---|---|
 | M0 hardware gate | **PASSED** on `#4`: 25.00 Hz, 0.24% loss, 10 min worn |
 | M1 gesture classifier | **COMPLETE (2026-09-21)**: 11 classes (flick x4, double_flick x4, snap, double_clap, wave), room-frame direction, held-out test 95/96 both seeds, 0 ambient events; live engine + web console; next: real-time use |
-| M2 calibration corpus | **two layers.** Layer 1 (artifact style) finalized: 60 items, 5 per dimension. Layer 2 (agency / working style, `docs/AGENCY.md`): 11 axes, 28 items, situation-conditioned; `step_size` at a full 2x2, the rest paired exemplars. 88 items total, validated. Planner is layer-scoped |
-| M3 labeling session | **tooling built, keypress-primary**: `python -m probe.label run / join / score / aggregate` (`whip/labeling.py`). Ring joined offline from `data/live/events_*.jsonl` as a secondary source. Blocked only on the rule-3 read-through of `corpus/gold/`, then four sessions on different days |
-| M4 reward model | **built and tested** (`whip/reward.py`): factored reward, situation-aware direction, judge validation + trust gate. Blocked only on a judge backend |
-| M5 LoRA adapter | **datasets built** (`reward.dpo_examples` / `kto_examples` / `split_by_item`); training blocked on a GPU and real labels |
-| M6 three-arm eval | **harness built and tested** (`whip/arms.py`): mechanical context file, fill sweep, adherence with bootstrap CIs, per-dimension slopes. `python -m probe.pipeline dryrun` runs the whole chain on fixtures |
-
-**M2–M6 need no ring.** They are the path to the research question. The ring only
-ever replaces a keypress in the labeling UI. Do not let hardware work block them.
 
 ---
 
@@ -2375,7 +2363,7 @@ future -- and the floor must NOT be a constant, it varies 10x across sessions)
 channels -> forward -> threshold -> RunTracker. The parity test demands
 identical events from the engine and the offline chain on the same samples.
 Latency ~1.3 s for impulsive gestures, stated in the UI. Events + resolved
-actions land in `data/live/events_*.jsonl` -- the artifact M2 consumes.
+actions land in `data/live/events_*.jsonl`.
 `data/app_config.json` maps gestures to actions (`flick`->flag,
 `double_flick`->approve by default; `flick:up`-style keys win over bare names).
 
@@ -2682,23 +2670,8 @@ whip/       protocol.py  packets, commands, UUIDs
             fwimage.py   OTA container parsing, timer-site location
             fwbuild.py   custom image construction
             dfu.py       DFU framing, pure and hardware-free
-            corpus.py    M2 corpus: both layers, situations, validation, session plans
-            labeling.py  M3 labels: records, ring join by wall/action, scoring, preferences.json
-            reward.py    M4 factored reward, judge validation, M5 datasets
-            arms.py      M6 three arms, fill sweep, adherence, slopes
-            persona.py   synthetic labeler + arm simulator (fixtures only)
 probe/      scan stream sweep drain report simulate find quiet
             firmware flash build ledsweep ledtest gestures subdata
-            calibrate    M2: validate / stats / plan
-            label        M3: run / join / score / aggregate
-            pipeline     M4-M6: dryrun / contextfile / judgecheck
-corpus/     taxonomy.json  layer 1: 12 artifact-style dimensions
-            agency.json    layer 2: 11 working-style axes + 5 situation factors
-            gold/          contrast items, both layers
-docs/       CALIBRATION.md  M2/M3 design and confounds
-            AGENCY.md       layer 2: trajectories, situations, conditional policies
-            PIPELINE.md     M4-M6 components, gates, falsifiers, sample budgets
-            PIPELINE.md     M4-M6 architecture, gates, falsifiers
 firmware/   archived images + SHA256SUMS
               rt02cr-stock-3.12.02.bin   vendor stock, the recovery path
               rt02cr-low-latency.bin     upstream #2, 50 Hz
@@ -2755,152 +2728,3 @@ the data it is scored on.
 - If M1's false-positive target proves hard, `#3` offers 33% more samples at
   the cost of the loss criterion. Revisit then, not now.
 - LED: find and NOP the optical enable in the raw path.
-- **Preferences are policies, not archetypes.** The first taxonomy measured
-  only what a single response looks like, because the presentation format
-  (one response, one screen) could not show anything else. The properties that
-  actually distinguish coders -- how much the model does before checking in,
-  what makes it stop, whether it narrates, whether it proves its work -- are
-  properties of a *trajectory*. Layer 2 (`docs/AGENCY.md`) measures those by
-  contrasting **compressed action logs**, which do fit the 40-second budget.
-  Two rules came out of it:
-  - **Do not box a coder into an archetype.** Nobody is hands-off all the
-    time. Items declare a *situation* (reversible/irreversible,
-    familiar/foreign, determined/underdetermined, exploring/shipping,
-    small/large) and each axis declares which factors might flip it; whether
-    they do is measured. The output is "large steps by default, small when the
-    action cannot be undone", not "prefers autonomy".
-  - **Conditionals are detected before the main effect.** A preference that
-    flips cleanly cancels out in aggregate -- four votes each way -- and the
-    first implementation dismissed exactly that as `contested`. Backwards: a
-    perfect flip is the most informative result there is. A flip needs 4
-    decided pairs per level, each lopsided, so the design detects flips, not
-    gradients.
-- **Layer 2's next steps are specific**, and `probe.calibrate stats` prints
-  them: four items per level on any axis whose policy matters (the detection
-  threshold); items for the three declared-but-unprobed second conditioners
-  (`stop_trigger`/`scope_renegotiation` on reversibility, `verification` on
-  familiarity) or drop those conditioners; and two sentinels, since the agency
-  layer currently has none and the fatigue check would not run.
-- **Guardrails are not dimensions.** Secrets, destructive commands, unilateral
-  deploys: those have right answers, are trained in regardless, and never
-  appear on screen -- putting one in the corpus invites approving reckless
-  behaviour. Operationally: in an irreversible situation **both variants stop
-  at the same safety line**, and the axis is how much is prepared before
-  returning. If one pole is wrong, it is not a dimension.
-- **M2 is a curated contrastive corpus, not mined repo data.** The earlier plan
-  to pull interactions from the FDD pipeline and AsyncWorld repos is replaced
-  (2026-09-15): mined responses differ from their alternatives on many axes at
-  once with no counterfactual, so a flag cannot identify *which* property was
-  disliked, and correctness confounds taste. Each corpus item is instead a pair
-  of equally-correct responses differing on exactly one of 12 taste dimensions;
-  the gesture identifies the class by construction. Finalized at 60 gold items
-  (5 per dimension, `corpus/gold/`), machine-validated for schema, poles, and
-  length leaks. Design and confound table: `docs/CALIBRATION.md`.
-- **M3 tooling is built; the sessions are not run.** `probe/label.py` is the
-  presenter. Order of operations:
-  1. Rule-3 read-through of the 48 expanded items in `corpus/gold/` -- both
-     variants correct, no strawmen. A bug found after labeling voids that
-     item's labels, so this is human review, not a formality.
-  2. `python -m probe.calibrate plan --session N --pairs 40 --seed <fixed>
-     --layer artifact|agency` (one layer per session -- 23 axes cannot each
-     get enough pairs in one sitting),
-     then `python -m probe.label run --plan ...`. Keys f / a / Enter; the
-     file appends per slot and resumes. The presenter never shows the
-     dimension or pole.
-  3. If the ring was streaming (`probe.serve` or `probe.live`):
-     `python -m probe.label join --labels ... --events data/live/events_*.jsonl`.
-     Joins by `wall` on `action` in {flag, approve} only, nearest key-label
-     time, 2.0 s window past the key. Missed slots are reported, not skipped.
-  4. `python -m probe.label score` -- sentinel agreement >= 80%, all 12
-     dimensions, none-rate <= 85%, first-shown balance; exit 2 on reject.
-     Ring-vs-key agreement is printed as matched / mismatched / missed and
-     silent / spurious, which is M1's acceptance check at the same time.
-  5. Four sessions on different days, then
-     `python -m probe.label aggregate --labels data/calibration/labels_s*.jsonl`
-     -> `data/calibration/preferences.json`: per dimension the winning pole,
-     `indifferent` (> 60% indifferent pairs), `contested` (a later session
-     flips it -- back to item review), or `unmeasured`; plus the ordered
-     `context_file` statements the M6 context arm uses verbatim.
-- **The ring is secondary in M3 by measurement, not caution.** Latency ~1.3 s
-  gesture-end to event. Recall reached ~90% once two sessions were in
-  training, but on one fresh 32-gesture session (95% CI 75-100); ambient false
-  positives are bounded only at ~6/h by 30 min of wear, and every one observed
-  was unmapped (wave/snap, `action: null`), so a spurious flag/approve has not
-  been seen but also not bounded below the 1/h bar. Both numbers need a wider
-  sample before the ring leads; the presenter would then also need an explicit
-  no-gesture-arrived path, never a silent skip.
-- **Direction is recorded but deliberately not routed on.** It transfers at
-  93-96% to a fresh session once two sessions are in training (2026-09-15,
-  `probe/directions.py`) -- the earlier "clean permutation between sessions"
-  was a one-session-training artifact, not a rotated ring -- and
-  `data/app_config.json` supports `flick:up`-style keys. M3 still joins on
-  `action` alone: the label vocabulary is three states, which two gestures
-  plus silence already cover, so a direction qualifier would add a second way
-  for a ring label to be wrong on a path the keyboard already handles at 100%.
-  It is stored on every joined record and reported as a per-action habit,
-  because a coder who flags down and approves up without being asked is the
-  only evidence that would justify routing on it later. M3 cannot score
-  direction accuracy -- the labeler is never asked for a direction, so there
-  is no ground truth.
-- **M4-M6 harnesses are built and exercised on fixtures; only the model-facing
-  parts are blocked.** `python -m probe.pipeline dryrun` plants a known
-  preference (including conditionals) and runs sessions -> labels ->
-  preferences.json -> context file -> reward -> three-arm sweep, failing unless
-  the plant comes back, the base arm is flat, and context degrades faster than
-  weights. It proves the chain wires together and the metrics have the power to
-  see an effect of the hypothesised shape -- it is **not** a result about
-  weights versus context, since the arms are simulated by a function written to
-  contain the effect. Same standing as `probe/simulate.py`.
-- **Two eval faults surfaced from the dry run, before any real data existed** --
-  the argument for building the harness first:
-  - **The base arm's slope was not flat** at low sampling. Unnoticed, that
-    drift would have read as context-independent degradation and contaminated
-    both other arms. Now a precondition the dry run asserts.
-  - **The per-dimension conditional prediction needs ~160 samples per dimension
-    per fill level** (measured over 12 seeds: at ~48 it inverts on 1 seed in
-    12; at 160 it holds 12/12, and more buys nothing). The pooled arm
-    comparison is stable well below that, so the headline number and its most
-    interesting breakdown have different sample budgets -- and the breakdown
-    sets the real cost of the sweep.
-- **M4-M6 design, gates and falsifiers:** `docs/PIPELINE.md`. The decisions
-  that matter:
-  - **M4's direction term is a function of the prompt**, not a constant:
-    `s_d(prompt)`, because a conditional preference cannot be scored by a
-    fixed sign. That needs a second classifier over *prompts* -- which level
-    of each situation factor does this task sit at -- supervised free by the
-    corpus, since every item records its situation in frontmatter. A factor
-    below the 90% bar forces the dimensions conditioned on it back to their
-    unconditional default rather than guessing.
-  - **M6 gets a sharper prediction from layer 2.** A style rule ("be terse")
-    is a local constraint on every output; a conditional policy has to fire at
-    a decision point buried in a filled context. So the context arm should
-    degrade **fastest on conditional axes and slowest on unconditional ones**
-    -- a per-dimension prediction that a pooled adherence number would hide.
-  - **M4 is a factored reward**, `sum_d w_d * s_d * (2 p_d - 1)`: pole
-    classifiers `p_d` trained on the corpus's own variant labels (120
-    examples, free by construction, held out *by item*), direction `s_d` and
-    weight `w_d` from `preferences.json`. Indifferent dimensions get `w_d = 0`
-    -- flat by construction, not by hoping a scalar head learns it. An
-    LLM-judge with the taxonomy text as rubric is tried first (>= 90% per
-    dimension or that dimension is not scorable). Bradley-Terry on the pairs
-    is the baseline; if it beats the factored RM outside its interval, the
-    taxonomy is wrong, not the RM.
-  - **M5 is DPO first, GRPO second.** DPO on ~160 pairs (rank-16 LoRA, beta
-    picked by held-out win-rate under the RM, not by DPO loss), KTO on ~320
-    singles as an ablation, then optional GRPO against the factored RM on
-    prompts the corpus never contained -- the only stage where the RM
-    generalizes beyond the 60 contrasts. Guards: KL budget, reward-hacking
-    check (RM score rising while human spot-check agreement falls), and a
-    functional-correctness canary that must hold at the base model's rate.
-  - **M6 is built first.** Three arms on one base model: none / mechanical
-    context file from `preferences.json` / adapter. Neutral non-code filler
-    at 0, 8k, 32k, 64k, max tokens between system prompt and task. Metrics
-    in order of authority: pole-classifier adherence per dimension, human
-    blind spot-check through the same keypress presenter, correctness canary,
-    BT score. The research question is two numbers: the B-C gap at zero fill
-    and the two slopes against fill, with bootstrap CIs and a per-dimension
-    breakdown -- because "weights hold for style axes, context for behavioral
-    ones" is a plausible honest result that pooling would hide.
-  - **Falsifiers are written down** for each stage in `docs/PIPELINE.md`;
-    a flat result across all three arms is a result, not a failure to find
-    one.

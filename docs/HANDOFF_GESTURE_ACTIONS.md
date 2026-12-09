@@ -37,7 +37,7 @@ The ring's on-phone gesture CNN now drives real phone actions.
 - **Background**: sessions keep running while R02 is backgrounded (setting, default on). Idle auto-pause defaults to 15 min.
 - **Ring writes**: only the audited packets: A1 04 / A1 05 / A1 02 / 3B 02 01 03 / 3B 02 01 00.
 - **Logs on the phone** (`Documents/GestureEvents/`):
-  - `events_*.jsonl`: Python EventLog schema, joinable with `python -m probe.label join`.
+  - `events_*.jsonl`: matches the Python EventLog schema.
   - `lifecycle_YYYYMMDD.jsonl`: the session journal (stream stats, renewals, heals, stale details, calibration).
 
   Pull them with:

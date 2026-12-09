@@ -247,7 +247,7 @@ struct GesturesScreen: View {
     private var footnotes: some View {
         VStack(alignment: .leading, spacing: 8) {
             // Verbatim: a literal is Markdown, and the two `*` would italicize the text between them.
-            Text(verbatim: "Every judged gesture is logged to Documents/GestureEvents/events_*.jsonl with the live engine's keys. Join labels with python -m probe.label join --labels … --events events_*.jsonl.")
+            Text(verbatim: "Each event in Documents/GestureEvents/events_*.jsonl includes the gesture, direction, confidence, time, and mapped action.")
             Text("Mouse swipes/wheel may need AssistiveTouch. V10 F5/F6 can drive an iOS Switch Control recipe for real Instagram swipes without the floating button; one-time setup is required.")
             Text("Charging is checked when a session starts or reconnects.")
         }

@@ -436,7 +436,7 @@ class RouterConfig:
 
     Keys are gesture names, optionally direction-qualified ("flick:up" wins over
     "flick" when both match). Values are action names the app understands --
-    for Whip, "flag" and "approve". Unmapped gestures are still reported, just
+    by default, "flag" and "approve". Unmapped gestures are still reported, just
     with no action: a general classifier's whole point is that other apps may
     care about events this one ignores.
     """
@@ -469,9 +469,8 @@ class EventLog:
     """
     Append-only JSONL of events and resolved actions.
 
-    This file is the artifact the preference-labeling loop (M2) consumes: each
-    line is a gesture with its action, wall-clock stamped so it can be joined
-    against whatever the model was doing at the time.
+    Each line records one detected gesture, its mapped action, and the
+    wall-clock time.
     """
 
     def __init__(self, directory: Path = EVENT_LOG_DIR):

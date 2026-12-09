@@ -343,8 +343,7 @@ without any view.
 Session", name it "R02 Gestures"; then Settings › Accessibility › Touch › Back
 Tap › Double or Triple Tap › R02 Gestures. The Action Button can run it too.
 
-**Logs**: `Documents/GestureEvents/events_*.jsonl` (Python EventLog's nine keys,
-joined unchanged by `python -m probe.label join`) and `lifecycle_*.jsonl`
+**Logs**: `Documents/GestureEvents/events_*.jsonl` (the Python EventLog’s nine keys) and `lifecycle_*.jsonl`
 (starts/stops, readiness, renewals, 5 s stream-gap windows, scene changes,
 mode recovery, and `music_slow` for any Apple Music call over 100 ms).
 Every judged event gets a line: the action name when one resolved (locked
@@ -711,8 +710,7 @@ version 2.8.0, and build 1149. If build 1149 was already uploaded, increment
 ## Relationship to the gesture model
 
 The 11 classes on the Gestures screen are the model's training classes, and the source of
-truth for their names is **`whip/registry.py`** — not `corpus/taxonomy.json`, which is the
-M2 preference taxonomy and unrelated to the gesture vocabulary. The app's ids match the
+truth for their names is **`whip/registry.py`**. The app's ids match the
 registry as of `7a7055d`: `flick_up/down/left/right`, `double_flick_up/down/left/right`,
 `snap`, `double_clap`, `wave`.
 
@@ -742,8 +740,7 @@ statement here that nothing in the app consumes events and that
 `AppModel.gestureMappings` is static is historical. During a Gesture session the app
 runs the pinned model itself, `GestureActionRouter` consumes every judged event through
 the user's persisted mappings (`gestureMappings.v1`), and the app writes its own
-`Documents/GestureEvents/events_*.jsonl` in the same nine-key format, which
-`python -m probe.label join` reads unchanged. See the 2026-09-28 section at the top.
+`Documents/GestureEvents/events_*.jsonl` in the same nine-key format. See the 2026-09-28 section at the top.
 
 ## Verification status
 

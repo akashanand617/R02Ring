@@ -5,8 +5,7 @@ Live gesture tracking, headless.
     python -m probe.live --threshold 0.5 --checkpoint data/model.pt
 
 Connects to the ring, streams, and prints every detected gesture with its
-resolved action. Events are appended to data/live/events_<stamp>.jsonl -- the
-artifact the preference-labeling loop consumes. Ctrl-C stops cleanly.
+resolved action. Events are appended to data/live/events_<stamp>.jsonl. Ctrl-C stops cleanly.
 
 This is the web frontend minus the browser: if this works, the server's job is
 only transport.

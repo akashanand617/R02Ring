@@ -169,7 +169,7 @@ def test_the_frontend_is_served(tmp_path):
         res = await client.get("/")
         text = await res.text()
         assert res.status == 200
-        assert "Whip" in text and "ring console" in text
+        assert "<title>R02Ring console</title>" in text
         for asset in ("/static/app.js", "/static/style.css"):
             got = await client.get(asset)
             assert got.status == 200
