@@ -10,8 +10,7 @@ import Foundation
 // standard input reports, so they can target the foreground app or system.
 
 /// Stable identifiers: raw values are persisted in mappings and `flag`/`approve`
-/// are written verbatim to the research event log, where Python's
-/// `whip.labeling.MAPPED_ACTIONS` joins on them. Never rename a raw value.
+/// are written verbatim to the research event log. Never rename a raw value.
 enum GestureActionID: String, CaseIterable, Identifiable, Codable {
     case none
     case pause_gestures
@@ -251,7 +250,7 @@ enum GestureActionCategory: String, CaseIterable, Identifiable {
         case .appleMusic:
             return "Controls Apple's Music app only. Other players, such as Spotify or YouTube, can't be controlled by another app."
         case .research:
-            return "Labels go to the event log for `python -m probe.label join`."
+            return "The event log records the label and the time of the gesture."
         case .needsRingHID:
             return "Ring controls need exact verified HID firmware: V8 for swipes/media or V10 for keyboard controls. Mouse drags/wheel may require AssistiveTouch; Switch swipes use iOS Switch Control instead. Installed V9 remains recognized but is superseded."
         case .session, .alerts:

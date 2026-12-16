@@ -515,6 +515,6 @@ def main(checkpoint: Path = Path("data/model.pt"), port: int = PORT) -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     manager = RingManager(checkpoint=checkpoint)
     app = build_app(manager)
-    print(f"Whip ring console: http://{HOST}:{port}")
+    print(f"R02Ring console: http://{HOST}:{port}")
     print("  Live gesture tracking, settings, and stock <-> gesture firmware flashing.")
     web.run_app(app, host=HOST, port=port, print=None)

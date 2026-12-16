@@ -1,18 +1,15 @@
 """
-The iOS app's research event log is consumed by `probe.label join` unchanged.
+The iOS gesture event log shares the Python engine's JSONL format.
 
 The fixture is byte-for-byte what `GestureEventLog` writes (pinned by the
 Swift test `GestureEventLogTests.testSharedFixtureMatchesTheSwiftLineShape`);
 these tests pin the other side: the same keys as `whip.realtime.EventLog`,
-values already in `GestureEvent.as_dict()` form, and a working wall/action join.
+and values already in `GestureEvent.as_dict()` form.
 """
 
-import glob
 import json
-import shutil
 from pathlib import Path
 
-from whip import labeling
 from whip.realtime import GestureEvent
 
 FIXTURE = (Path(__file__).resolve().parents[1]
@@ -55,32 +52,3 @@ def test_values_are_already_in_as_dict_form():
         assert {**event.as_dict(), "action": line["action"], "wall": line["wall"]} == line
     null_line = _lines()[2]
     assert null_line["action"] is None and null_line["latency_s"] is None and null_line["end_s"] is None
-
-
-def _slot(slot, shown, labeled):
-    return {"slot": slot, "wall_shown": shown, "wall_labeled": labeled, "label": "none",
-            "source": "key", "ring": None}
-
-
-def test_join_assigns_flag_and_approve_and_ignores_the_null_action(tmp_path):
-    # Named the way the app names it, next to a lifecycle journal that the
-    # documented `--events …/events_*.jsonl` glob must not pick up.
-    shutil.copy(FIXTURE, tmp_path / "events_20260928_120000.jsonl")
-    (tmp_path / "lifecycle_20260928.jsonl").write_text(
-        json.dumps({"kind": "session_start", "wall": 1790000011.0, "action": "flag"}) + "\n")
-    paths = sorted(glob.glob(str(tmp_path / "events_*.jsonl")))
-    assert [Path(p).name for p in paths] == ["events_20260928_120000.jsonl"]
-
-    events = labeling.load_events(paths)
-    assert [e["wall"] for e in events] == sorted(e["wall"] for e in events)
-    records = [
-        _slot(0, 1790000000.0, 1790000011.0),   # flag at +1.5 s
-        _slot(1, 1790000015.0, 1790000019.5),   # approve at +1.25 s
-        _slot(2, 1790000025.0, 1790000031.0),   # wave at +1.0 s, action null
-    ]
-    joined = labeling.join_ring_events(records, events)
-    assert [r["ring"]["status"] for r in joined] == ["ok", "ok", "missing"]
-    assert [r["ring"]["label"] for r in joined] == ["flag", "approve", None]
-    assert joined[0]["ring"]["name"] == "flick" and joined[0]["ring"]["direction"] == "right"
-    assert joined[1]["ring"]["name"] == "double_flick" and joined[1]["ring"]["direction"] == "up"
-    assert joined[0]["ring"]["confidence"] == 0.912

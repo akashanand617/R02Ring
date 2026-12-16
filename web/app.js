@@ -1,4 +1,4 @@
-/* Whip ring console. Vanilla JS, no build step, one websocket. */
+/* R02Ring console. Vanilla JS, no build step, one websocket. */
 "use strict";
 
 const $ = (id) => document.getElementById(id);
