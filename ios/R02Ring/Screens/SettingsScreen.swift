@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Settings (9a): the user tag, the ring it's paired to, and the few switches that matter.
+/// Settings: the user tag, then Ring, Gesture session, App and Research groups.
 struct SettingsScreen: View {
     @EnvironmentObject private var model: AppModel
     @Binding var tab: Tab
@@ -12,6 +12,9 @@ struct SettingsScreen: View {
     @State private var showsExport = false
     @State private var showsModePicker = false
     @State private var pendingFirmware: BundledFirmware?
+    @State private var showsDiagnostics = false
+    @State private var confirmsLogDelete = false
+    @State private var logs = GestureLogCount()
 
     var body: some View {
         Screen(tab: $tab) {
@@ -19,34 +22,41 @@ struct SettingsScreen: View {
                 ScreenHeader(title: "Settings") {
                     BatteryPill(percent: model.ring.batteryPercent)
                 }
-
-                userTag
-                    .padding(.horizontal, Tok.side)
-                    .padding(.top, 30)
-
-                rows
-                    .padding(.horizontal, Tok.side)
-                    .padding(.top, 26)
-
-                Spacer(minLength: 0)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Button {} label: {
-                        Text("Sign out").font(.mono(11)).foregroundStyle(Tok.muted)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        userTag.padding(.top, 26)
+                        rows
+                        VStack(alignment: .leading, spacing: 10) {
+                            Button {} label: {
+                                Text("Sign out").font(.mono(11)).foregroundStyle(Tok.muted)
+                            }
+                            .buttonStyle(.plain)
+                            Text(model.appVersion).font(.mono(10)).foregroundStyle(Tok.dim)
+                        }
+                        .padding(.top, 28)
+                        .padding(.bottom, 16)
                     }
-                    .buttonStyle(.plain)
-                    Text(model.appVersion).font(.mono(10)).foregroundStyle(Tok.dim)
+                    .padding(.horizontal, Tok.side)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Tok.side)
-                .padding(.bottom, 8)
-                .padding(.top, 16)
+                .scrollIndicators(.hidden)
             }
         }
         .sheet(isPresented: $showsRing) { ringSheet }
         #if os(iOS)
         .sheet(isPresented: $showsExport) { ActivityView(items: exportURLs) }
         #endif
+        .sheet(isPresented: $showsDiagnostics) { GestureDiagnosticsHost().environmentObject(model) }
+        .onAppear { logs.refresh() }
+        .onChange(of: model.lastSessionSummary) { _, _ in logs.refresh() }
+        .confirmationDialog("Delete gesture logs?", isPresented: $confirmsLogDelete, titleVisibility: .visible) {
+            Button("Delete \(logs.total == 1 ? "1 file" : "\(logs.total) files")", role: .destructive) {
+                model.deleteGestureEventLogs()
+                logs.refresh()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Event and lifecycle logs are removed. A running session keeps its open log. Share them first if you need them for labeling.")
+        }
         .confirmationDialog("Firmware maintenance", isPresented: $showsModePicker, titleVisibility: .visible) {
             ForEach(model.firmwareOptions) { image in
                 Button(optionLabel(image)) { pendingFirmware = image }
@@ -95,16 +105,15 @@ struct SettingsScreen: View {
     }
 
     private var rows: some View {
-        VStack(spacing: 0) {
-            Hairline()
-
-            SettingsRow(title: "Ring", subtitle: ringSubtitle) {
+        VStack(alignment: .leading, spacing: 0) {
+            GroupLabel(title: "Ring")
+            SettingsRow(title: "Ring") {
                 Text(model.connectionLabel)
                     .labelType(10)
                     .foregroundStyle(model.ring.linked ? Tok.accent : Tok.muted)
             } action: { showsRing = true }
 
-            SettingsRow(title: "Firmware maintenance", subtitle: modeSubtitle) {
+            SettingsRow(title: "Firmware maintenance") {
                 if model.isFirmwareSwitching {
                     ProgressView(value: model.firmwareProgress)
                         .tint(Tok.accent)
@@ -118,29 +127,46 @@ struct SettingsScreen: View {
                 showsModePicker = true
             }
 
-            SettingsRow(title: "Haptics", subtitle: "Confirms gesture actions while R02 is open",
-                        isButton: false) {
-                RingToggle(isOn: $model.haptics)
-                    .accessibilityLabel("Haptics")
-            }
-
-            SettingsRow(title: "Heart-rate logging", subtitle: model.heartRateSettingsKnown
-                        ? "Every \(model.heartRateIntervalMinutes) minutes" : "Settings not read", isButton: false) {
+            SettingsRow(title: "Heart-rate logging", isButton: false) {
                 RingToggle(isOn: Binding(
                     get: { model.heartRateLogging },
                     set: { enabled in Task { await model.setHeartRateLogging(enabled) } }
                 ))
+                .accessibilityLabel("Heart-rate logging")
                 .disabled(!model.healthSyncEnabled || !model.heartRateSettingsKnown)
                 .opacity(model.healthSyncEnabled ? 1 : 0.45)
             }
 
+            GroupLabel(title: "Gesture session")
+            SettingsRow(title: "Session timer", isButton: false) {
+                OptionMenu(label: "Session timer", selection: $model.gestureAutoReturn,
+                           options: GestureAutoReturn.allCases, title: \.title)
+            }
+            SettingsRow(title: "Pause when idle", isButton: false) {
+                OptionMenu(label: "Pause when idle", selection: $model.gestureIdlePause,
+                           options: GestureIdlePause.allCases, title: \.title)
+            }
+            SettingsRow(title: "Keep active in background", isButton: false) {
+                RingToggle(isOn: $model.keepGesturesInBackground)
+                    .accessibilityLabel("Keep gestures active in background")
+                    .accessibilityHint("The ring streams at 25 Hz and can't deep-sleep while gestures stay on")
+            }
+            SettingsRow(title: "Haptics", isButton: false) {
+                RingToggle(isOn: $model.haptics)
+                    .accessibilityLabel("Haptics")
+            }
+
+            GroupLabel(title: "App")
+            SettingsRow(title: "Appearance", isButton: false) {
+                OptionMenu(label: "Appearance", selection: $model.appearance,
+                           options: AppAppearance.allCases, title: \.title)
+            }
             SettingsRow(title: "Units") {
                 Text("\(model.units.rawValue) ›")
                     .font(.mono(11)).foregroundStyle(Tok.muted)
             } action: {
                 model.units = model.units == .metric ? .imperial : .metric
             }
-
             SettingsRow(title: "Export data") {
                 Text("›").font(.mono(11)).foregroundStyle(Tok.muted)
             } action: {
@@ -151,21 +177,27 @@ struct SettingsScreen: View {
                     model.syncMessage = error.localizedDescription
                 }
             }
-        }
-    }
 
-    private var ringSubtitle: String {
-        guard model.ringManager.pairedIdentifier != nil else { return "No R02 paired" }
-        return "\(model.ring.id) · firmware \(model.ring.firmware)"
-    }
-
-    private var modeSubtitle: String {
-        if model.isFirmwareSwitching { return model.syncMessage }
-        switch model.firmwareMode {
-        case .health: return "Stock health tracking · gestures unavailable"
-        case .unified: return "Health default · instant temporary Gesture sessions"
-        case .gesture: return "25 Hz gestures · optical health paused"
-        case .unknown: return "Connect to identify installed firmware"
+            GroupLabel(title: "Research")
+            SettingsRow(title: "Event logs") {
+                Text(logs.total > 0 ? "Share ›" : "Empty")
+                    .font(.mono(11)).foregroundStyle(logs.total > 0 ? Tok.accent : Tok.dim)
+            } action: {
+                exportURLs = model.gestureEventLogFiles()
+                logs.refresh()
+                showsExport = !exportURLs.isEmpty
+            }
+            .disabled(logs.total == 0)
+            .accessibilityHint(logs.total > 0 ? "Shares the event and lifecycle logs" : "No logs yet")
+            SettingsRow(title: "Waveform diagnostics") {
+                Text(model.diagnosticRecording ? "Recording ›" : "›").font(.mono(11)).foregroundStyle(Tok.muted)
+            } action: { showsDiagnostics = true }
+            .accessibilityHint("Opens the cross-ring waveform capture")
+            SettingsRow(title: "Delete event logs") {
+                Text("Delete").font(.mono(11))
+                    .foregroundStyle(logs.total > 0 ? Tok.danger : Tok.dim)
+            } action: { confirmsLogDelete = true }
+            .disabled(logs.total == 0)
         }
     }
 
@@ -229,7 +261,7 @@ struct SettingsScreen: View {
                         model.forgetRing()
                     }
                     .font(.mono(11))
-                    .foregroundStyle(.red.opacity(0.8))
+                    .foregroundStyle(Tok.danger)
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
             }

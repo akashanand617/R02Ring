@@ -56,6 +56,27 @@ enum MetricRange: String, CaseIterable, Identifiable {
     }
 }
 
+/// The Appearance setting: follow the iPhone, or force light or dark.
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case device, light, dark
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .device: return "Device"
+        case .light: return "Light"
+        case .dark: return "Dark"
+        }
+    }
+    /// Nil leaves the choice to the system.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .device: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
 enum Units: String, CaseIterable {
     case metric = "Metric", imperial = "Imperial"
 }
@@ -131,6 +152,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var heartRateSettingsKnown = false
     @Published private(set) var heartRateIntervalMinutes = 5
     @Published var units: Units = .metric
+    @Published var appearance: AppAppearance {
+        didSet { UserDefaults.standard.set(appearance.rawValue, forKey: Self.appearanceKey) }
+    }
     @Published var gestureAutoReturn: GestureAutoReturn {
         didSet {
             UserDefaults.standard.set(gestureAutoReturn.rawValue, forKey: Self.gestureAutoReturnKey)
@@ -238,6 +262,7 @@ final class AppModel: ObservableObject {
     private let lastSyncKeyPrefix = "lastHealthSync."
     private static let gestureAutoReturnKey = "gestureAutoReturnSeconds"
     private static let hapticsKey = "hapticsEnabled"
+    private static let appearanceKey = "appearance"
     /// DEBUG-only launch argument (`-R02InitialTab gestures`) for simulator smoke tests.
     private static let initialTabArgument = "R02InitialTab"
 
@@ -441,6 +466,7 @@ final class AppModel: ObservableObject {
             rawValue: defaults.integer(forKey: Self.gestureAutoReturnKey)
         ) ?? .off
         haptics = defaults.object(forKey: Self.hapticsKey) as? Bool ?? true
+        appearance = defaults.string(forKey: Self.appearanceKey).flatMap(AppAppearance.init(rawValue:)) ?? .device
         keepGesturesInBackground = GestureBackgroundSessions.stored(in: defaults)
         let idlePause = GestureIdlePause.stored(in: defaults)
         gestureIdlePause = idlePause
