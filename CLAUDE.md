@@ -2,7 +2,8 @@
 
 **New here (person or agent)? Read [docs/START_HERE.md](docs/START_HERE.md) first.** It is
 the current summary: ring status, phone and Mac setup, tests, the firmware adapter
-workflow and the device rules. The sections below are a dated log, newest first; where
+workflow and the device rules. To add a ring family, follow
+[docs/FAMILY_ROADMAP.md](docs/FAMILY_ROADMAP.md). The sections below are a dated log, newest first; where
 they conflict, the newer section wins.
 
 ## D507 runs adapter firmware; cross-family firmware adapter — 2026-12-17

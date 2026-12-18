@@ -154,7 +154,9 @@ read-only acquisition in `probe.fwadapter_acquire`) and `probe.fwadapter identif
 |---|---|
 | Adapter design and phase-1 proofs | [UNIFIED_ADAPTER.md](UNIFIED_ADAPTER.md) |
 | Phase 2: features × families × drivers, matrix, D507 runbook and results | [UNIFIED_ADAPTER_PHASE2.md](UNIFIED_ADAPTER_PHASE2.md) |
+| **Bringing the remaining families onto the adapter** | [FAMILY_ROADMAP.md](FAMILY_ROADMAP.md) |
 | Everything extracted about every firmware family | [R02_FIRMWARE_FAMILIES.md](R02_FIRMWARE_FAMILIES.md) |
+| What public sources say about every Colmi family | [PUBLIC_FAMILIES_SURVEY.md](PUBLIC_FAMILIES_SURVEY.md) |
 | RT12COL firmware V1–V10 | [RT12COL_FIRMWARE.md](RT12COL_FIRMWARE.md), [RING_HID_RESEARCH.md](RING_HID_RESEARCH.md) |
 | RT02CR code map, LED and freeze mechanics | [FIRMWARE_RESEARCH.md](FIRMWARE_RESEARCH.md) |
 | Signal contract the gesture model needs | [GESTURE_SIGNAL_CONTRACT.md](GESTURE_SIGNAL_CONTRACT.md) |
@@ -168,5 +170,6 @@ read-only acquisition in `probe.fwadapter_acquire`) and `probe.fwadapter identif
   and one rollback flash.
 - Record those measurements in the adapter (`signal_contract.HOLD_FREE_MEASURED`,
   `rate25.RAN_ON`) as reviewed edits, then register `3.12.94`/`3.12.95` as ledger rows.
-- Next family: RT02R (public images, reportedly the same body as RT02CR).
+- Remaining families, in order (RT02R, RT09, RY03CR, RY02, RT11CR, then BlueX): the
+  11-step onboarding procedure and a per-family plan are in [FAMILY_ROADMAP.md](FAMILY_ROADMAP.md).
 - HID on RT12COL needs a new approach; ring-sent HID gave no working phone control.
