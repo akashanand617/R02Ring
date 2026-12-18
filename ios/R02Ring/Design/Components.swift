@@ -210,7 +210,6 @@ struct Screen<Content: View>: View {
             }
         }
         .foregroundStyle(Tok.text)
-        .environment(\.colorScheme, .dark)
     }
 }
 
@@ -395,7 +394,6 @@ struct SheetScaffold<Content: View>: View {
             .padding(.top, 14)
         }
         .foregroundStyle(Tok.text)
-        .environment(\.colorScheme, .dark)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Tok.ink)
@@ -423,3 +421,45 @@ struct ActivityView: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 #endif
+
+// MARK: - Menus
+
+/// A trailing `15 minutes ›` that opens a menu of options.
+struct OptionMenu<Option: Hashable & Identifiable>: View {
+    var label: String
+    @Binding var selection: Option
+    var options: [Option]
+    var title: KeyPath<Option, String>
+
+    var body: some View {
+        Menu {
+            Picker(label, selection: $selection) {
+                ForEach(options) { option in
+                    Text(option[keyPath: title]).tag(option)
+                }
+            }
+        } label: {
+            Text("\(selection[keyPath: title]) ›")
+                .font(.mono(11))
+                .foregroundStyle(Tok.accent)
+                .frame(minWidth: Tok.tapTarget, minHeight: Tok.tapTarget, alignment: .trailing)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(label)
+        .accessibilityValue(selection[keyPath: title])
+    }
+}
+
+/// A small uppercase group label above a run of rows.
+struct GroupLabel: View {
+    var title: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).labelType(10).foregroundStyle(Tok.muted)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 8)
+            Hairline()
+        }
+        .padding(.top, 24)
+    }
+}

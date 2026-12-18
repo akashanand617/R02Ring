@@ -2,7 +2,7 @@ import XCTest
 import SwiftUI
 @testable import R02Ring
 
-/// Renders the Gestures sheets and grid offscreen at iPhone size, dark. With
+/// Renders the Gestures sheets, grid and home offscreen at iPhone size, dark (and light where named). With
 /// `WHIP_RENDER_DIR` set (pass `TEST_RUNNER_WHIP_RENDER_DIR` to xcodebuild)
 /// the PNGs are written there for review. Never constructs `AppModel`.
 @MainActor
@@ -13,13 +13,13 @@ final class GestureScreensRenderTests: XCTestCase {
     /// `scrolls: false` because `ImageRenderer` draws nothing inside a ScrollView.
     @discardableResult
     private func render<V: View>(_ view: V, named name: String, height: CGFloat = 852,
-                                 file: StaticString = #filePath, line: UInt = #line) throws -> UIImage {
+                                 scheme: ColorScheme = .dark, file: StaticString = #filePath, line: UInt = #line) throws -> UIImage {
         let content = view
             // Top-anchored and clipped like a scroll view's first screen.
             .frame(width: Self.width, height: height, alignment: .top)
             .clipped()
             .background(Tok.ink)
-            .environment(\.colorScheme, .dark)
+            .environment(\.colorScheme, scheme)
         let renderer = ImageRenderer(content: content)
         renderer.scale = 3
         renderer.proposedSize = ProposedViewSize(width: Self.width, height: height)
@@ -27,7 +27,7 @@ final class GestureScreensRenderTests: XCTestCase {
         XCTAssertEqual(image.size, CGSize(width: Self.width, height: height))
         // A size check alone passes for a view that drew nothing (as any
         // ScrollView does under ImageRenderer); require visible content.
-        XCTAssertGreaterThan(try Self.drawnFraction(image), 0.005, "\(name) rendered no visible content",
+        XCTAssertGreaterThan(try Self.drawnFraction(image, scheme: scheme), 0.005, "\(name) rendered no visible content",
                              file: file, line: line)
         if let directory = ProcessInfo.processInfo.environment["WHIP_RENDER_DIR"], !directory.isEmpty {
             let root = URL(fileURLWithPath: directory, isDirectory: true)
@@ -39,7 +39,7 @@ final class GestureScreensRenderTests: XCTestCase {
 
     /// Fraction of pixels (sampled at 1/4 scale) that differ from the empty
     /// `Tok.ink` background by more than a small tolerance in any channel.
-    private static func drawnFraction(_ image: UIImage) throws -> Double {
+    private static func drawnFraction(_ image: UIImage, scheme: ColorScheme = .dark) throws -> Double {
         func pixels(_ cg: CGImage, width: Int, height: Int) throws -> [UInt8] {
             var buffer = [UInt8](repeating: 0, count: width * height * 4)
             let drew = buffer.withUnsafeMutableBytes { raw -> Bool in
@@ -57,7 +57,7 @@ final class GestureScreensRenderTests: XCTestCase {
         let cg = try XCTUnwrap(image.cgImage)
         let width = max(1, cg.width / 4), height = max(1, cg.height / 4)
         let blank = ImageRenderer(content: Color.clear.frame(width: 4, height: 4).background(Tok.ink)
-            .environment(\.colorScheme, .dark))
+            .environment(\.colorScheme, scheme))
         let background = try pixels(XCTUnwrap(blank.cgImage), width: 1, height: 1)
         let sampled = try pixels(cg, width: width, height: height)
         var drawn = 0
@@ -122,40 +122,64 @@ final class GestureScreensRenderTests: XCTestCase {
         try render(GestureMappingGrid(mappings: mappings) { _ in }, named: "gesture-grid")
     }
 
-    func testSessionPanelRenders() throws {
-        func panel(_ button: GestureSessionButton, mode: RingRuntimeMode?, keep: Bool = true,
-                   charging: Bool = false, status: String? = nil, healing: Bool = false) -> some View {
+    func testGesturesHomeRenders() throws {
+        func home(_ button: GestureSessionButton, live: Bool, charging: Bool = false,
+                  status: String? = nil) -> some View {
             VStack(spacing: 0) {
                 ScreenHeader(title: "Gestures") { BatteryPill(percent: 72) }
-                GestureSessionPanelView(
-                    button: button, mode: mode, linked: true,
-                    status: status ?? (mode == .gesture ? "Ready" : "Health mode · gesture recognition off"),
-                    requestMessage: nil,
-                    lastDispatch: "Flick right → Next track · done",
-                    lastSession: "Last session 4 min 12 s · 7 gestures, 5 actions · paused by gesture",
-                    charging: charging,
-                    autoReturn: .constant(.off), idlePause: .constant(.fifteenMinutes),
-                    keepInBackground: .constant(keep), tap: { _ in }, healing: healing
-                )
-                .padding(.horizontal, Tok.side)
-                .padding(.top, 14)
-                GestureMappingGrid(mappings: GestureMappings()) { _ in }
-                    .padding(.top, 26)
+                Hairline().padding(.top, 14)
+                GestureHeroPanel(mappings: GestureMappings(), live: live, pinned: 1)
+                    .frame(height: 380)
+                Hairline()
+                GestureAccessPanel(items: GestureAccessItem.summary(
+                    mappings: GestureMappings(), music: .notDetermined, notifications: .notDetermined, hidVersion: 10))
+                Hairline()
+                GestureModeSwitchView(button: button,
+                                      status: status ?? (live ? "Ready" : "Health mode · gesture recognition off"),
+                                      requestMessage: nil, lastDispatch: "Flick right → Next track · done",
+                                      charging: charging, tap: { _ in })
+                    .padding(.horizontal, Tok.side)
+                    .padding(.vertical, 14)
             }
         }
-        // The first screen of the tab's ScrollView, without the tab bar. The two
-        // timer menus are UIKit-backed and render as placeholders here.
-        try render(panel(.start, mode: .health), named: "gesture-session-health")
-        try render(panel(.stop, mode: .gesture, keep: false, charging: true), named: "gesture-session-active")
+        try render(home(.start, live: false), named: "gestures-home-health")
+        try render(home(.stop, live: true, charging: true), named: "gestures-home-active")
+        try render(home(.start, live: false), named: "gestures-home-health-light", scheme: .light)
         var connecting = Self.snapshot
         connecting.link = .connecting
-        try render(panel(.unavailable, mode: nil, status: connecting.unavailableReason),
-                   named: "gesture-session-unavailable")
-        try render(panel(.waiting, mode: .health,
-                         status: GestureStartReadiness.connecting.waitingNote), named: "gesture-session-waiting")
+        try render(home(.unavailable, live: false, status: connecting.unavailableReason),
+                   named: "gestures-home-unavailable")
         let reconnecting = GestureHealStatus(cause: .disconnected, attempt: 2, phase: .waitingForLink)
-        try render(panel(.reconnecting, mode: nil, status: reconnecting.statusText, healing: true),
-                   named: "gesture-session-reconnecting")
+        try render(home(.reconnecting, live: true, status: reconnecting.statusText),
+                   named: "gestures-home-reconnecting")
+    }
+
+    func testAccessSummaryFlagsOnlyPermissionsAMappingNeeds() {
+        let defaults = GestureMappings()   // flick left/right use Apple Music
+        let items = GestureAccessItem.summary(mappings: defaults, music: .notDetermined,
+                                              notifications: .notDetermined, hidVersion: 0)
+        XCTAssertEqual(items.map(\.id), ["appleMusic", "hid", "assistive", "backtap"])
+        XCTAssertEqual(items[0].status, .attention)
+        XCTAssertEqual(items[1].status, .off)
+        let granted = GestureAccessItem.summary(mappings: defaults, music: .authorized,
+                                                notifications: .notDetermined, hidVersion: 10)
+        XCTAssertFalse(granted.contains { $0.status == .attention })
+        XCTAssertEqual(granted[1].detail, "On · V10")
+        var none = GestureMappings()
+        for g in GestureID.allCases { none[g] = .none }
+        XCTAssertEqual(GestureAccessItem.permission(.appleMusic, .denied, required: none.requiredPermissions).status, .off)
+    }
+
+    func testModeSwitchLightsTheRunningSide() {
+        func view(_ b: GestureSessionButton) -> GestureModeSwitchView {
+            GestureModeSwitchView(button: b, status: "", requestMessage: nil, lastDispatch: nil, charging: false, tap: { _ in })
+        }
+        XCTAssertFalse(view(.start).gestureLit)
+        XCTAssertFalse(view(.waiting).gestureLit)
+        XCTAssertFalse(view(.stopping).gestureLit)
+        XCTAssertTrue(view(.stop).gestureLit)
+        XCTAssertTrue(view(.starting).gestureLit)
+        XCTAssertTrue(view(.reconnecting).gestureLit)
     }
 
     func testAReconnectingSessionOffersReturnToHealthWhateverTheHealIsDoing() {
@@ -171,7 +195,7 @@ final class GestureScreensRenderTests: XCTestCase {
         XCTAssertTrue(B.reconnecting.showsProgress)
         XCTAssertFalse(B.reconnecting.requestsGesture, "tapping ends the session (end reason: user)")
         XCTAssertEqual(B.reconnecting.hint, "Gestures are reconnecting; tap to return to Health")
-        XCTAssertEqual(GestureSessionPanelView.statusLine(button: .reconnecting, snapshot: Self.snapshot,
+        XCTAssertEqual(GestureModeSwitchView.statusLine(button: .reconnecting, snapshot: Self.snapshot,
                                                           gestureStatus: "Reconnecting gestures…"),
                        "Reconnecting gestures…")
         XCTAssertEqual(GestureHealStatus(cause: .staleStream, attempt: 1, phase: .backingOff).statusText,
@@ -237,17 +261,17 @@ final class GestureScreensRenderTests: XCTestCase {
     func testStatusLineNamesTheCauseOrWhatAStartWaitsFor() {
         var disconnected = Self.snapshot
         disconnected.link = .connecting
-        XCTAssertEqual(GestureSessionPanelView.statusLine(button: .unavailable, snapshot: disconnected,
+        XCTAssertEqual(GestureModeSwitchView.statusLine(button: .unavailable, snapshot: disconnected,
                                                           gestureStatus: "Health mode · gesture recognition off"),
                        "Ring not connected · R02 reconnects when it's in range.")
         var stock = Self.snapshot
         stock.unifiedFirmwareInstalled = false
-        XCTAssertEqual(GestureSessionPanelView.statusLine(button: .unavailable, snapshot: stock, gestureStatus: "x"),
+        XCTAssertEqual(GestureModeSwitchView.statusLine(button: .unavailable, snapshot: stock, gestureStatus: "x"),
                        "Gesture sessions need the verified unified image. Firmware maintenance is under Settings.")
-        XCTAssertEqual(GestureSessionPanelView.statusLine(button: .waiting, snapshot: disconnected, gestureStatus: "x"),
+        XCTAssertEqual(GestureModeSwitchView.statusLine(button: .waiting, snapshot: disconnected, gestureStatus: "x"),
                        "Starting · waiting for the ring to connect")
         for button in [GestureSessionButton.start, .starting, .stop, .stopping, .preparing] {
-            XCTAssertEqual(GestureSessionPanelView.statusLine(button: button, snapshot: disconnected,
+            XCTAssertEqual(GestureModeSwitchView.statusLine(button: button, snapshot: disconnected,
                                                               gestureStatus: "Ready"), "Ready", "\(button)")
         }
     }
