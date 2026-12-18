@@ -36,6 +36,18 @@ SENSOR_READS = (
 RAM_READS = (("accel_state", 0x20BDC4, 12), ("accel_irq", 0x20BD94, 10),
              ("idle_counter", 0x20CC4C, 3), ("motion_control", 0x20BFC0, 3),
              ("connection_state", 0x209E09, 1))
+MOTION_CONTROL_ADDRESS = 0x20BFC0
+
+# R02_D507's factory 3.12.01 lineage shifts this RAM by -0xC. Only addresses
+# traced in its code are listed: motion control from the 3B route's literal
+# 0x20BFB0 (+4, as 0x20BFBC+4 on 3.12.07), accel state from the wake code's
+# literal 0x20BDB8. Untraced diagnostics are omitted, not guessed. The 3B route,
+# wake, idle-inhibit and VC30F STOP code were compared against 3.12.00.
+D507_RAM_READS = (("accel_state", 0x20BDB8, 12), ("motion_control", 0x20BFB4, 3))
+FIRMWARE_RAM = {
+    "RT02CR_3.12.07_260514": (RAM_READS, MOTION_CONTROL_ADDRESS),
+    "RT02CR_3.12.92_260428": (D507_RAM_READS, 0x20BFB4),
+}
 
 
 def motion_control_packet(enabled: bool) -> bytearray:
@@ -122,8 +134,9 @@ async def run(args: argparse.Namespace) -> int:
         print(f"Hardware {info.hardware}, firmware {info.firmware}, battery {battery}", flush=True)
         if info.hardware != "RT02CR_V3.1":
             raise RuntimeError("Unexpected ring hardware; stopping before raw commands")
-        if args.optical_stop and info.firmware != "RT02CR_3.12.07_260514":
-            raise RuntimeError("Optical-stop experiment is verified only for the current 25 Hz firmware")
+        if args.optical_stop and info.firmware not in FIRMWARE_RAM:
+            raise RuntimeError("Optical-stop experiment is verified only for audited 25 Hz firmware")
+        ram_reads, motion_control_address = FIRMWARE_RAM.get(info.firmware, (RAM_READS, MOTION_CONTROL_ADDRESS))
         if battery and battery[1]:
             raise RuntimeError("Take the ring off its charger before testing")
 
@@ -162,7 +175,7 @@ async def run(args: argparse.Namespace) -> int:
                     log.write(json.dumps(result) + "\n")
                     log.flush()
                     print(json.dumps(result), flush=True)
-                for name, address, length in RAM_READS:
+                for name, address, length in ram_reads:
                     request = protocol.make_packet(0xCD, bytes([1, length]) + address.to_bytes(4, "big"))
                     t, reply = await ce_exchange(client, ce_replies, request)
                     result = {"kind": "ram_read", "phase": phase, "cycle": cycle,
@@ -177,7 +190,7 @@ async def run(args: argparse.Namespace) -> int:
                 if args.keep_active:
                     # Refuse an already enabled feature or unfamiliar volatile
                     # state rather than replacing another client's settings.
-                    request = protocol.make_packet(0xCD, bytes([1, 3]) + (0x20BFC0).to_bytes(4, "big"))
+                    request = protocol.make_packet(0xCD, bytes([1, 3]) + motion_control_address.to_bytes(4, "big"))
                     t, reply = await ce_exchange(client, ce_replies, request)
                     previous = reply[1:4]
                     log.write(json.dumps({"kind": "motion_control_preflight", "t": t,

@@ -1,0 +1,95 @@
+{
+  "admission": "pinned 184-byte blob of the compact candidate; offline proofs only, never booted",
+  "admitted": true,
+  "align": 4,
+  "code": "05490978042906d09e46f8b50446034b9847034b1847184700000000000000000000000006480078042805d105480078022801d100207047a07900287047000000000000000000009e4608b500216a461170002805d0012805d002280bd0012008bd117008e0084b1b78042b01d1002002e05a2000e0a5201070012269467b20024b984708bd0000000000000000000010b5064b9847064c2078042805d10020207020461030034b984710bd000000000000000000000000",
+  "exports": {
+    "chip_control": 72,
+    "disconnect_cleanup": 144,
+    "idle_guard": 36,
+    "sensor_enable_gate": 0
+  },
+  "name": "stk_compact_a",
+  "reference_bias": 8544176,
+  "reference_host": "fee7_db",
+  "reference_host_offset": 127272,
+  "reference_sha256": "c58419bcc06af80aa0fa3f2d665bcc6c106f4ae6715587cc653daf5acabc4db0",
+  "reference_symbols": {
+    "chip_write": 60642,
+    "disc_cleanup": 28738,
+    "indicator_cancel": 15528,
+    "link_state_ram": 2137609,
+    "mode_byte_ram": 2137260,
+    "sensor_enable_resume": 63124,
+    "timer_stop_delete": 15672
+  },
+  "requires": [
+    "layout:A",
+    "chip:0x23"
+  ],
+  "schema": "whip.fwadapter.template.v1",
+  "slots": [
+    [
+      24,
+      "lit_ram",
+      "mode_byte_ram",
+      0
+    ],
+    [
+      28,
+      "lit_thumb",
+      "indicator_cancel",
+      0
+    ],
+    [
+      32,
+      "lit_thumb",
+      "sensor_enable_resume",
+      0
+    ],
+    [
+      64,
+      "lit_ram",
+      "mode_byte_ram",
+      0
+    ],
+    [
+      68,
+      "lit_ram",
+      "link_state_ram",
+      0
+    ],
+    [
+      136,
+      "lit_ram",
+      "mode_byte_ram",
+      0
+    ],
+    [
+      140,
+      "lit_thumb",
+      "chip_write",
+      0
+    ],
+    [
+      172,
+      "lit_thumb",
+      "disc_cleanup",
+      0
+    ],
+    [
+      176,
+      "lit_ram",
+      "mode_byte_ram",
+      0
+    ],
+    [
+      180,
+      "lit_thumb",
+      "timer_stop_delete",
+      0
+    ]
+  ],
+  "source": "whip/fwoptical_unified.py:HELPER_BLOB",
+  "source_sha256": "c58419bcc06af80aa0fa3f2d665bcc6c106f4ae6715587cc653daf5acabc4db0"
+}

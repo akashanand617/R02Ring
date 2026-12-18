@@ -1,0 +1,12 @@
+{
+  "disconnect_confirmed": true,
+  "plan_sha256": "2d26546ab790c10c9a07d0c2bb9e827296ab4dd4936a6f83f16334a37c04f2ea",
+  "replies": [
+    "0c00010993270000fc120200f94c",
+    "23",
+    "0c00010993270000fc120200f94c",
+    "23"
+  ],
+  "schema": "whip.fwadapter.readresult.v1",
+  "transcript_sha256": "3d991600e0278b7358e340506220de31d3c51973544f3580aaeb9a30ad201bf6"
+}

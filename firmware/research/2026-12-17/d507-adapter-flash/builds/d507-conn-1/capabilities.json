@@ -1,0 +1,122 @@
+{
+ "base": {
+  "dis_firmware": "RT02CR_3.12.01_260428",
+  "ledger_row": "rt02cr/d507-stock-3.12.01",
+  "sha256": "e68515bf4f010bb7b6a386f8ce78fd9f315a33a8dc6f1cd22f6ba109e8cdd38b",
+  "sha_scheme": "payload"
+ },
+ "capabilities_sha256": "256d14c4face0e4bae6201b444249f379148e4a5333b80b2450f7a44fbec1da4",
+ "driver": {
+  "chip_id": 35,
+  "chip_id_source": "attested",
+  "part": "STK8321"
+ },
+ "features": [
+  "raw_rate_25hz",
+  "accel_only_notify",
+  "no_conn_param_request",
+  "gesture_core"
+ ],
+ "fingerprint": {
+  "bytes": 379,
+  "plan_sha256": "872eed175ec0b3d746ce6e3db199ecb5b95c5f98f4136be2b7ac8931d66a64c0",
+  "reads": 40,
+  "ring_bound": true
+ },
+ "flash_blockers": [
+  "never booted on hardware"
+ ],
+ "gesture_stream": {
+  "a1_subtypes_streamed": [
+   3
+  ],
+  "charging_refusal": "A1 FF",
+  "enter": "A1 04",
+  "exit": [
+   "A1 05",
+   "A1 02"
+  ],
+  "rate_basis": "imm*10 ms measured on the RT02CR 3.12.00/07 lineage (and 25.1 Hz on D507 3.12.91 with the host 3B hold); not derived from the instruction",
+  "rate_hz_claim": 25,
+  "raw_period_immediate": 4,
+  "supported": true
+ },
+ "health_default": true,
+ "hid": {
+  "status": "not ported",
+  "version": 0
+ },
+ "image": {
+  "chunks": 134,
+  "dfu_init_type": 4,
+  "expected_post_flash_dis": "RT02CR_3.12.95_260428",
+  "family": "rt02cr",
+  "hardware": "RT02CR_V3.1",
+  "payload_sha256": "c59c9857dde2c2690bd4b3a1bd74c38ee3d2e309b84d59d311fc4af0cb539be6",
+  "sha256": "d6ffac6fbcf6ca398cecda99f0720f26d14a7f030075ad3b4a7f70cbadf56e1d",
+  "size": 137036,
+  "wrapper_firmware": "RT02CR_3.12.95_260428"
+ },
+ "lease": {
+  "renewal": null,
+  "seconds": 0
+ },
+ "manifest_sha256": "b9dd140f1d5119f7df9ae9cb4b4170b111ef6cd6cf3980e737deaa6a8cad3674",
+ "motion_hold": {
+  "basis": "E-IDLE-HOLD and E-GESTURE passed in emulation only; no hardware measurement of a still ring without the 3B hold is recorded for this image (D507 3.12.91 froze without it), so the host keeps sending the volatile 3B hold",
+  "host_3b_hold_required": true
+ },
+ "open_physical_gates": [
+  "boot, advertising and GATT acceptance on the ring",
+  "25 Hz delivered rate on this firmware version",
+  "fresh motion (distinct XYZ) with no stale-sample freeze on a worn ring",
+  "A1 04 enters Gesture; A1 05 then A1 02 returns to Health (optical restart, steps, sleep)",
+  "UART/DFU/DIS/HID service availability on the ring",
+  "helper stack and interrupt headroom",
+  "rollback installer acceptance and restore",
+  "battery impact"
+ ],
+ "physically_validated": false,
+ "proofs_passed": [
+  "E-A1",
+  "E-ADV",
+  "E-CD",
+  "E-DISCONNECT",
+  "E-GESTURE",
+  "E-HOOK-EQUIV",
+  "E-IDLE-HOLD",
+  "E-STARTUP",
+  "P-BL-TARGETS",
+  "P-CLOSURE",
+  "P-CONTAINER",
+  "P-DENY",
+  "P-DFU",
+  "P-DIFF",
+  "P-FP-COVER",
+  "P-LITERALS",
+  "P-PROTECT",
+  "P-RAM-NEUTRAL",
+  "P-RELOCATE",
+  "P-ROLLBACK",
+  "P-SVC-STATIC",
+  "P-TYPED-IMM"
+ ],
+ "rollback": {
+  "auth": "ledger",
+  "content_authenticated": true,
+  "sha256": "e68515bf4f010bb7b6a386f8ce78fd9f315a33a8dc6f1cd22f6ba109e8cdd38b"
+ },
+ "schema": "whip.fwadapter.capabilities.v1",
+ "signal": {
+  "axis_map": "rt02cr",
+  "counts_per_g": 8005,
+  "frame_builder_unchanged": true,
+  "full_scale_g": 4,
+  "problems": [],
+  "range_register": {
+   "register": "0xf",
+   "value": "0x5"
+  }
+ },
+ "tier": "OFFLINE_PROVEN"
+}

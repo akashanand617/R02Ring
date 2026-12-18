@@ -796,3 +796,15 @@ reboot/disconnect is expected.
 - The Swift implementation and test target compile for both simulator architectures;
   DFU frame vectors match the validated Python implementation. The app-driven physical
   round trip itself remains to be tested; keep the Python flasher as the recovery path.
+
+## D507 adapter firmware 3.12.95 — 2026-12-17
+
+`FirmwareIdentity.d507AdapterVersion` (`RT02CR_3.12.95_260428`) and `d507AdapterSites`
+(28 fourteen-byte windows covering all 235 payload bytes that differ from factory
+`3.12.01`) are recognised alongside `3.12.92`. `AppModel` verifies whichever matches the
+ring's DIS with `d507GestureMatches(_:)` and then uses the same D507 gesture path: host
+`3B` hold and VC30F STOP on entry are kept, because the adapter manifest still marks the
+hold required until a hold-free measurement is recorded in the adapter. `3.12.95` is in
+`syncOnlyStockVersions`, so firmware installs stay locked and an unverified ring falls
+back to health sync. Test: `D507GestureTests.testAdapterFingerprintCoversEveryChangedByte`.
+Full simulator suite: 405 tests, 0 failures. No phone deploy was done from the CLI.

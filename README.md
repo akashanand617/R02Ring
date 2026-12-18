@@ -28,7 +28,7 @@ flowchart LR
 | **Gestures** | Start a session on a compatible ring and calibrate with your fingers pointing down. Map single and double flicks in four directions, snaps, double claps, and waves to actions in the Gestures tab. |
 | **Custom firmware** | The RT12COL firmware starts in Health mode. The app requests a time-limited Gesture session and renews it while tracking. Stopping the session or letting the lease expire returns the ring to Health. |
 
-Firmware support depends on the exact board and installed revision. The RT02CR and RT12COL builds target different hardware. RT12COL V6 and V7 have recorded on-ring comparisons. V10 is the experimental keyboard-HID build, with on-device keyboard delivery still unverified. [RT12COL firmware and validation record](docs/RT12COL_FIRMWARE.md) · [HID research](docs/RING_HID_RESEARCH.md)
+Firmware support depends on the exact board and installed revision. A cross-family **firmware adapter** (`whip/fwadapter/`) writes each firmware feature once, applies it to every supported family by code pattern, and proves each build offline before it can be flashed. On an RT02CR ring (`R02_D507`) its build `3.12.95` streams 25.01 Hz with 0.49 % loss and no frozen samples. RT12COL V6–V10 switch between Health and Gesture on the ring; ring-sent keyboard HID gave no working phone control. **New to the project? [Start here](docs/START_HERE.md).** · [Firmware adapter](docs/UNIFIED_ADAPTER_PHASE2.md) · [RT12COL record](docs/RT12COL_FIRMWARE.md)
 <!-- readme-gen:end:architecture -->
 
 <!-- readme-gen:start:quick-start -->
@@ -41,16 +41,17 @@ Firmware support depends on the exact board and installed revision. The RT02CR a
 ```sh
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt numpy torch
+python -m pip install -r requirements.txt
 python -m probe.serve
 ```
 
 Open [the local console](http://127.0.0.1:8642) to view live motion, recognized gestures, and action mappings. For a terminal session, run `python -m probe.live`. Both write gesture events to `data/live/`.
 
-**Without a ring.** Run the event-log and model tests with the same environment. They exercise the iOS/Python event format and the gesture model offline.
+**Without a ring.** Run the model, event-log and firmware-adapter tests with the same environment. They exercise the gesture model, the iOS/Python event format and every firmware build and proof offline.
 
 ```sh
 python -m pytest -q tests/test_ios_event_log_contract.py tests/test_model.py
+python -m pytest -q -n 10 --dist loadfile tests/test_fwadapter_*.py tests/test_flash.py
 ```
 <!-- readme-gen:end:quick-start -->
 

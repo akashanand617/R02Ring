@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gesture Coach</title>
+<style>
+  :root {
+    --bg: #101418; --panel: #181e24; --line: #2a333d;
+    --text: #d7dee6; --muted: #7c8894; --accent: #4da3ff;
+    --good: #52a852; --bad: #e05252; --warn: #e0c052;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; justify-content: space-between; align-items: center;
+           padding: 12px 16px; border-bottom: 1px solid var(--line); gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; }
+  .muted { color: var(--muted); }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; }
+  #stage { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+           min-height: 300px; display: flex; flex-direction: column; align-items: center;
+           justify-content: center; text-align: center; padding: 24px; }
+  #phase { font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  #cue { font-size: clamp(36px, 9vw, 76px); font-weight: 800; line-height: 1.1; margin: 8px 0; }
+  #cue.now { color: var(--accent); }
+  #hint { color: var(--muted); max-width: 560px; }
+  #bar { width: 100%; max-width: 520px; height: 8px; background: var(--line); border-radius: 99px; margin-top: 18px; overflow: hidden; }
+  #bar > div { height: 100%; width: 0; background: var(--accent); }
+  #verdict { font-size: 26px; font-weight: 700; min-height: 40px; margin-top: 14px; }
+  .ok { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; align-items: center; }
+  button { background: var(--accent); color: #06121f; border: 0; border-radius: 8px;
+           padding: 10px 16px; font-weight: 700; font-size: 15px; cursor: pointer; }
+  button.secondary { background: var(--line); color: var(--text); }
+  button:disabled { opacity: .45; cursor: default; }
+  select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 24px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  #ring { font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gesture Coach <span class="muted">· live ring test</span></h1>
+  <div id="ring" class="muted">connecting…</div>
+</header>
+<main>
+  <div id="stage">
+    <div id="phase">ready</div>
+    <div id="cue">Press Start</div>
+    <div id="hint">Wear the ring, start tracking in the console and hold the fingers-down pose until it is calibrated. Then press Start: each gesture is announced, then you do it on "NOW".</div>
+    <div id="bar"><div></div></div>
+    <div id="verdict"></div>
+  </div>
+
+  <div class="row">
+    <button id="start">Start</button>
+    <button id="pause" class="secondary" disabled>Pause</button>
+    <button id="skip" class="secondary" disabled>Skip</button>
+    <label class="muted">Set
+      <select id="set">
+        <option value="flicks">Single flicks (4 directions)</option>
+        <option value="all" selected>Everything (11 gestures)</option>
+        <option value="doubles">Double flicks</option>
+        <option value="impulse">Snap + double clap</option>
+      </select>
+    </label>
+    <label class="muted">Reps
+      <select id="reps"><option>1</option><option selected>2</option><option>3</option><option>5</option></select>
+    </label>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="muted">Correct</span><b id="s-ok">0</b></div>
+    <div class="stat"><span class="muted">Wrong gesture</span><b id="s-wrong">0</b></div>
+    <div class="stat"><span class="muted">Missed</span><b id="s-miss">0</b></div>
+    <div class="stat"><span class="muted">Accuracy</span><b id="s-acc">–</b></div>
+  </div>
+
+  <table>
+    <thead><tr><th>#</th><th>Asked</th><th>Ring said</th><th>Conf.</th><th>Result</th></tr></thead>
+    <tbody id="log"></tbody>
+  </table>
+</main>
+
+<script>
+const GESTURES = {
+  flick_right: { label: "Flick right", hint: "One quick wrist flick to the right.", name: "flick", dir: "right" },
+  flick_left:  { label: "Flick left",  hint: "One quick wrist flick to the left.", name: "flick", dir: "left" },
+  flick_up:    { label: "Flick up",    hint: "One quick wrist flick upward.", name: "flick", dir: "up" },
+  flick_down:  { label: "Flick down",  hint: "One quick wrist flick downward (forearm level).", name: "flick", dir: "down" },
+  double_flick_right: { label: "Double flick right", hint: "Two quick flicks right, no pause.", name: "double_flick", dir: "right" },
+  double_flick_left:  { label: "Double flick left",  hint: "Two quick flicks left, no pause.", name: "double_flick", dir: "left" },
+  double_flick_up:    { label: "Double flick up",    hint: "Two quick flicks up, no pause.", name: "double_flick", dir: "up" },
+  double_flick_down:  { label: "Double flick down",  hint: "Two quick flicks down, no pause.", name: "double_flick", dir: "down" },
+  snap:        { label: "Snap",        hint: "One finger snap with the ring hand.", name: "snap" },
+  double_clap: { label: "Double clap", hint: "Two claps, quick.", name: "double_clap" },
+  wave:        { label: "Wave",        hint: "Wave the hand for about 3 seconds.", name: "wave", long: true },
+};
+const SETS = {
+  flicks: ["flick_right", "flick_left", "flick_up", "flick_down"],
+  doubles: ["double_flick_right", "double_flick_left", "double_flick_up", "double_flick_down"],
+  impulse: ["snap", "double_clap"],
+  all: Object.keys(GESTURES),
+};
+const READY_S = 2.0, DO_S = 2.5, LONG_DO_S = 4.0, GRACE_S = 2.5, REST_S = 1.2;
+
+const $ = (id) => document.getElementById(id);
+let events = [];           // {at (performance ms), name, direction, confidence}
+let bursts = [];           // {at, outcome}
+let running = false, paused = false, skipFlag = false;
+let stats = { ok: 0, wrong: 0, miss: 0 };
+let calibrated = false, calMsg = null;
+const REASONS = { moving: "hold still", not_down: "point the fingers straight at the floor" };
+let sessionId = new Date().toISOString().replace(/[:.]/g, "-");
+
+function eventLabel(e) {
+  return e.direction && e.direction !== "none" ? `${e.name} ${e.direction}` : e.name;
+}
+function matches(g, e) {
+  if (e.name !== g.name) return false;
+  return !g.dir || e.direction === g.dir;
+}
+
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = (raw) => {
+    const msg = JSON.parse(raw.data);
+    if (msg.type === "event") events.push({ at: performance.now(), ...msg });
+    else if (msg.type === "burst") bursts.push({ at: performance.now(), ...msg });
+    else if (msg.type === "state") showState(msg);
+    else if (msg.type === "calibration") calMsg = msg;
+  };
+  ws.onclose = () => setTimeout(connect, 1000);
+}
+async function pollStatus() {
+  try { showState(await (await fetch("/api/status")).json()); } catch (_) {}
+  setTimeout(pollStatus, 2000);
+}
+function showState(s) {
+  calibrated = !!s.calibrated;
+  const dev = s.device ? `${s.device.name} · ${s.device.firmware}` : "no ring";
+  const cal = s.calibrated ? "calibrated ✓" : "not calibrated";
+  $("ring").textContent = `${s.state} · ${dev} · ${cal}`;
+  $("ring").className = s.state === "streaming" && s.calibrated ? "ok" : "warn";
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function countdown(seconds, label) {
+  const bar = $("bar").firstElementChild;
+  const start = performance.now();
+  while (true) {
+    if (skipFlag) return;
+    if (paused) { await sleep(100); continue; }
+    const f = (performance.now() - start) / (seconds * 1000);
+    bar.style.width = `${Math.min(100, f * 100)}%`;
+    if (label) $("phase").textContent = `${label} ${Math.max(0, seconds * (1 - f)).toFixed(1)} s`;
+    if (f >= 1) return;
+    await sleep(40);
+  }
+}
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function record(n, key, g, got, result) {
+  stats[result === "correct" ? "ok" : result === "missed" ? "miss" : "wrong"]++;
+  const total = stats.ok + stats.wrong + stats.miss;
+  $("s-ok").textContent = stats.ok; $("s-wrong").textContent = stats.wrong; $("s-miss").textContent = stats.miss;
+  $("s-acc").textContent = total ? `${Math.round(100 * stats.ok / total)}%` : "–";
+  const tr = document.createElement("tr");
+  const cls = result === "correct" ? "ok" : result === "missed" ? "warn" : "bad";
+  tr.innerHTML = `<td>${n}</td><td>${g.label}</td><td>${got ? eventLabel(got) : "—"}</td>` +
+                 `<td>${got ? got.confidence.toFixed(2) : ""}</td><td class="${cls}">${result}</td>`;
+  $("log").prepend(tr);
+  fetch("/api/coach/log", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session: sessionId, n, asked: key, got: got ? eventLabel(got) : null,
+                           confidence: got ? got.confidence : null, result, wall: Date.now() / 1000 }) }).catch(() => {});
+}
+
+async function waitCalibrated() {
+  if (calibrated) return;
+  $("cue").className = ""; $("cue").textContent = "Calibrate";
+  $("phase").textContent = "calibration";
+  $("verdict").textContent = ""; $("verdict").className = "";
+  while (!calibrated && running) {
+    let detail = "Let the arm hang at your side, fingers pointing at the floor, and hold still.";
+    if (calMsg && calMsg.status === "retry") detail = `Not yet: ${REASONS[calMsg.reason] || calMsg.reason}.`;
+    if (calMsg && calMsg.status === "hold") detail = `Good, keep holding… ${(calMsg.held_s || 0).toFixed(1)} / ${calMsg.hold_s} s`;
+    $("hint").textContent = detail;
+    await sleep(200);
+  }
+  if (!running) return;
+  $("cue").textContent = "Calibrated ✓"; $("hint").textContent = "Bring the hand up slowly to forearm level.";
+  $("verdict").textContent = ""; await sleep(2500);
+}
+
+async function run() {
+  running = true; $("start").disabled = true; $("pause").disabled = false; $("skip").disabled = false;
+  sessionId = new Date().toISOString().replace(/[:.]/g, "-");
+  stats = { ok: 0, wrong: 0, miss: 0 }; $("log").innerHTML = "";
+  const reps = +$("reps").value;
+  const deck = shuffle(SETS[$("set").value].flatMap((k) => Array(reps).fill(k)));
+  for (let i = 0; i < deck.length && running; i++) {
+    skipFlag = false;
+    await waitCalibrated();
+    const key = deck[i], g = GESTURES[key];
+    $("verdict").textContent = ""; $("verdict").className = "";
+    $("cue").className = ""; $("cue").textContent = g.label;
+    $("hint").textContent = `${g.hint}  (${i + 1} of ${deck.length})`;
+    await countdown(READY_S, "get ready");
+    if (skipFlag) continue;
+    const t0 = performance.now();
+    $("cue").className = "now"; $("cue").textContent = `${g.label} — NOW`;
+    await countdown(g.long ? LONG_DO_S : DO_S, "go");
+    $("cue").className = ""; $("phase").textContent = "reading…";
+    await countdown(GRACE_S, "reading");
+    if (skipFlag) continue;
+    // Events are stamped on arrival; decisions land ~1-2 s after the motion.
+    const t1 = performance.now();
+    const seen = events.filter((e) => e.at >= t0 && e.at <= t1);
+    const hit = seen.find((e) => matches(g, e));
+    let result, got;
+    if (hit) { result = "correct"; got = hit; }
+    else if (seen.length) { result = "wrong"; got = seen[0]; }
+    else { result = "missed"; got = null; }
+    const moved = bursts.filter((b) => b.at >= t0 && b.at <= t1);
+    if (result === "correct") { $("verdict").textContent = `✓ ${eventLabel(got)} (${got.confidence.toFixed(2)})`; $("verdict").className = "ok"; }
+    else if (result === "wrong") { $("verdict").textContent = `✗ ring said ${eventLabel(got)}`; $("verdict").className = "bad"; }
+    else { $("verdict").textContent = moved.length ? `missed — movement seen (${moved[0].outcome || "no gesture"})` : "missed — no movement seen"; $("verdict").className = "warn"; }
+    record(i + 1, key, g, got, result);
+    await countdown(REST_S, "next");
+  }
+  running = false;
+  $("cue").textContent = "Done"; $("phase").textContent = "finished";
+  const total = stats.ok + stats.wrong + stats.miss;
+  $("hint").textContent = `${stats.ok} of ${total} correct. Press Start for another round.`;
+  $("start").disabled = false; $("pause").disabled = true; $("skip").disabled = true;
+}
+
+$("start").onclick = () => { if (!running) run(); };
+$("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "Resume" : "Pause"; };
+$("skip").onclick = () => { skipFlag = true; };
+connect(); pollStatus();
+</script>
+</body>
+</html>

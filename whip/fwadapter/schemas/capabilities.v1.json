@@ -1,0 +1,121 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "whip.fwadapter.capabilities.v1",
+ "description": "What one adapter-built or reproduced image claims to do, for the iOS app. Every field is an OFFLINE statement: physically_validated is always false. gesture_stream.supported means the A1 04 raw stream still carries the subtype-3 accelerometer frame. health_default means the unified Health-default / temporary-Gesture design is present (a gesture feature is in the image), not that the ring was measured. rate_hz_claim is null unless the raw period immediate is 4 (the 25 Hz period was measured on the RT02CR 3.12.00/07 lineage). rollback.sha256 and fingerprint.plan_sha256 are null only when the build names none.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["schema", "capabilities_sha256", "physically_validated", "tier", "flash_blockers", "manifest_sha256",
+              "image", "base", "features", "driver", "gesture_stream", "signal", "motion_hold", "lease",
+              "health_default", "hid", "fingerprint", "rollback", "proofs_passed", "open_physical_gates"],
+ "properties": {
+  "schema": {"const": "whip.fwadapter.capabilities.v1"},
+  "capabilities_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+  "physically_validated": {"const": false},
+  "tier": {"enum": ["OFFLINE_PROVEN", "ANALYSIS_ONLY", "REPRODUCTION_ONLY"]},
+  "flash_blockers": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+  "manifest_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+  "image": {
+   "type": "object", "additionalProperties": false,
+   "required": ["sha256", "payload_sha256", "size", "dfu_init_type", "family", "hardware", "wrapper_firmware",
+                "expected_post_flash_dis", "chunks"],
+   "properties": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "size": {"type": "integer", "minimum": 1},
+    "dfu_init_type": {"const": 4},
+    "family": {"enum": ["rt02cr", "rt12col"]},
+    "hardware": {"type": "string"},
+    "wrapper_firmware": {"type": "string"},
+    "expected_post_flash_dis": {"type": "string"},
+    "chunks": {"type": "integer", "minimum": 1}
+   }
+  },
+  "base": {
+   "type": "object", "additionalProperties": false,
+   "required": ["sha256", "dis_firmware", "ledger_row", "sha_scheme"],
+   "properties": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "dis_firmware": {"type": "string"},
+    "ledger_row": {"type": ["string", "null"]},
+    "sha_scheme": {"enum": ["payload", "vendor-3region", null]}
+   }
+  },
+  "features": {"type": "array", "items": {"type": "string"}},
+  "driver": {
+   "type": "object", "additionalProperties": false,
+   "required": ["part", "chip_id", "chip_id_source"],
+   "properties": {
+    "part": {"type": "string"},
+    "chip_id": {"type": "integer", "minimum": 0, "maximum": 255},
+    "chip_id_source": {"enum": ["attested", "assumed"]}
+   }
+  },
+  "gesture_stream": {
+   "type": "object", "additionalProperties": false,
+   "required": ["supported", "enter", "exit", "charging_refusal", "raw_period_immediate", "rate_hz_claim",
+                "rate_basis", "a1_subtypes_streamed"],
+   "properties": {
+    "supported": {"type": "boolean"},
+    "enter": {"const": "A1 04"},
+    "exit": {"const": ["A1 05", "A1 02"]},
+    "charging_refusal": {"const": "A1 FF"},
+    "raw_period_immediate": {"type": "integer", "minimum": 1, "maximum": 255},
+    "rate_hz_claim": {"enum": [25, null]},
+    "rate_basis": {"type": "string"},
+    "a1_subtypes_streamed": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 255}}
+   }
+  },
+  "signal": {
+   "type": "object", "additionalProperties": false,
+   "required": ["axis_map", "counts_per_g", "full_scale_g", "range_register", "frame_builder_unchanged",
+                "problems"],
+   "properties": {
+    "axis_map": {"enum": ["rt02cr", "rt12col"]},
+    "counts_per_g": {"const": 8005},
+    "full_scale_g": {"type": ["integer", "null"]},
+    "range_register": {"type": ["object", "null"], "additionalProperties": false,
+                       "required": ["register", "value"],
+                       "properties": {"register": {"type": "string"}, "value": {"type": "string"}}},
+    "frame_builder_unchanged": {"type": "boolean"},
+    "problems": {"type": "array", "items": {"type": "string"}}
+   }
+  },
+  "motion_hold": {
+   "type": "object", "additionalProperties": false,
+   "required": ["host_3b_hold_required", "basis"],
+   "properties": {"host_3b_hold_required": {"type": "boolean"}, "basis": {"type": "string"}}
+  },
+  "lease": {
+   "type": "object", "additionalProperties": false,
+   "required": ["seconds", "renewal"],
+   "properties": {"seconds": {"enum": [0, 10]}, "renewal": {"type": ["string", "null"]}}
+  },
+  "health_default": {"type": "boolean"},
+  "hid": {
+   "type": "object", "additionalProperties": false,
+   "required": ["status", "version"],
+   "properties": {"status": {"const": "not ported"}, "version": {"const": 0}}
+  },
+  "fingerprint": {
+   "type": "object", "additionalProperties": false,
+   "required": ["reads", "bytes", "plan_sha256", "ring_bound"],
+   "properties": {
+    "reads": {"type": "integer", "minimum": 0},
+    "bytes": {"type": "integer", "minimum": 0},
+    "plan_sha256": {"type": ["string", "null"]},
+    "ring_bound": {"type": "boolean"}
+   }
+  },
+  "rollback": {
+   "type": "object", "additionalProperties": false,
+   "required": ["sha256", "auth", "content_authenticated"],
+   "properties": {
+    "sha256": {"type": ["string", "null"]},
+    "auth": {"type": ["string", "null"]},
+    "content_authenticated": {"type": "boolean"}
+   }
+  },
+  "proofs_passed": {"type": "array", "items": {"type": "string"}},
+  "open_physical_gates": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+ }
+}

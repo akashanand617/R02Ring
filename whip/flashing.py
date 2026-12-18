@@ -25,6 +25,7 @@ FLASH" is interaction, and interaction belongs to the caller.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import time
 from pathlib import Path
@@ -64,12 +65,73 @@ FLASH_TARGETS = {
     },
 }
 
+# Rings on these factory builds share the hardware string with 3.12.00/3.12.02
+# but not their code or RAM layout, so the generic targets above must never
+# reach them. Only images built from the ring's own read-back body are allowed.
+_D507_IMAGES = frozenset({
+    "e68515bf4f010bb7b6a386f8ce78fd9f315a33a8dc6f1cd22f6ba109e8cdd38b",  # stock 3.12.01 restore
+    "98e7d0485e4494040a9dd2e9ff14931fefd6bbf6ab270f25b451546d3ccd5dc6",  # 3.12.91 25 Hz
+    "eb7a540d94cd01a2bab454a199ab6b1d5292be8fff5787ece1c8a43ef3c7232c",  # 3.12.92 25 Hz accel-only
+    # 3.12.94: firmware adapter d507_gesture_lean, OFFLINE_PROVEN, approved by the
+    # user 2026-12-17 (build/adapter/builds/d507-lean-1). Never booted on hardware.
+    "3d5624dd485a1f0bc7b737b30cc80551e9ae937ff547ffd8761fd6bc8e0c2990",
+    # 3.12.95: d507_gesture_conn (lean + no connection-parameter request), the
+    # user's recorded device trial of conn_param_call (build/adapter/builds/d507-conn-1).
+    "d6ffac6fbcf6ca398cecda99f0720f26d14a7f030075ad3b4a7f70cbadf56e1d",
+})
+LINEAGE_LOCKED_IMAGES = {
+    "RT02CR_3.12.01_260428": _D507_IMAGES,
+    "RT02CR_3.12.91_260428": _D507_IMAGES,
+    "RT02CR_3.12.92_260428": _D507_IMAGES,
+}
+# Phase-2 review regression-and-safety-05: the exact strings above miss any
+# other build of the D507 body, e.g. the firmware adapter's forward plan, whose
+# expected post-flash DIS is RT02CR_3.12.93_260428. Every RT02CR build of that
+# factory body keeps its build date unless re-dated, so the date suffix is
+# locked too.
+D507_LINEAGE_DIS_PREFIX = "RT02CR_"
+D507_LINEAGE_DIS_SUFFIX = "_260428"
+# The generic FLASH_TARGETS images are built for (and only for) rings that report
+# one of these code lineages. A ring reporting any other string -- a re-dated
+# adapter build, an unknown vendor build, or nothing -- may share the hardware
+# string but not the code or RAM layout (the D507 lesson), so the generic
+# targets refuse it (fail closed). Images not in FLASH_TARGETS are unaffected.
+GENERIC_TARGET_RING_FIRMWARE = frozenset({
+    "RT02CR_3.12.02_260824",      # vendor stock 3.12.02
+    "RT02CR_3.12.07_260514",      # 25 Hz / 33 Hz / V2 lineage (identical version string)
+    "RT02CR_3.12.00_251205",      # upstream low-latency lineage
+})
+
+
+def lineage_locked_images(firmware: str | None) -> frozenset | None:
+    """The only images a ring reporting ``firmware`` may receive, or None (no lineage lock)."""
+    fw = (firmware or "").strip()
+    if fw in LINEAGE_LOCKED_IMAGES:
+        return LINEAGE_LOCKED_IMAGES[fw]
+    if fw.startswith(D507_LINEAGE_DIS_PREFIX) and fw.endswith(D507_LINEAGE_DIS_SUFFIX):
+        return _D507_IMAGES
+    return None
+
+
+def generic_target_refusal(image_sha256: str, firmware: str | None) -> str | None:
+    """Why a generic FLASH_TARGETS image may not go to a ring reporting ``firmware`` (None = allowed)."""
+    generic = {hashlib.sha256(Path(t["image"]).read_bytes()).hexdigest()
+               for t in FLASH_TARGETS.values() if Path(t["image"]).exists()}
+    if image_sha256 not in generic:
+        return None
+    fw = (firmware or "").strip()
+    if fw in GENERIC_TARGET_RING_FIRMWARE:
+        return None
+    return (f"ring firmware {firmware!r} is not a known generic RT02CR lineage "
+            f"({', '.join(sorted(GENERIC_TARGET_RING_FIRMWARE))}); the generic targets may not "
+            f"share its code or RAM layout")
+
 # Ring-reported firmware strings, for telling a user which mode they are in.
 # The container's internal version string and what the ring reports over DIS
 # are not always identical, so both known spellings are listed. Anything else
 # is honestly "unknown", never a guess.
-GESTURE_FIRMWARE_STRINGS = {"RT02CR_3.12.07_260514", "RT02CR_3.12.00_251205"}
-STOCK_FIRMWARE_STRINGS = {"RT02CR_3.12.02_260824"}
+GESTURE_FIRMWARE_STRINGS = {"RT02CR_3.12.07_260514", "RT02CR_3.12.00_251205", "RT02CR_3.12.91_260428", "RT02CR_3.12.92_260428"}
+STOCK_FIRMWARE_STRINGS = {"RT02CR_3.12.02_260824", "RT02CR_3.12.01_260428"}
 
 # These exact images are retained for reproducibility and postmortem work, but
 # must never reach the radio again. This check is by content hash, not filename,
@@ -77,6 +139,9 @@ STOCK_FIRMWARE_STRINGS = {"RT02CR_3.12.02_260824"}
 # override: rebuilding/disassembling remains possible without making a known-bad
 # image flashable.
 REVOKED_IMAGE_REASONS = {
+    "b1070bed755ce14936501431e379c6c47570ce747265fe0b6af0e87553eb2dc4":
+        "RT02CR unified V1: builder retired the UART registration call instead of "
+        "FEE7; the ring that received it stopped advertising",
     "ea5b7a61041d7c64213307018a29f7dc6d803a135afd94d1f1a25178c0ab5026":
         "RT12COL V3: wrong LP mode and unsafe repeated A1 04 path",
     "21de9507955e102e846932f1d3c1b16e736a73d9d355560af8cf89cc61093d78":
@@ -186,6 +251,15 @@ def preflight(image: fwimage.FirmwareImage, entry: dict | None, allow_unpinned: 
 
     if reason := REVOKED_IMAGE_REASONS.get(image.sha256):
         raise FlashAborted(f"revoked image: {reason}")
+    # The adapter's deny-lists (file and payload hashes) are consulted too, so
+    # the two lists cannot drift and a revoked payload under another wrapper is
+    # refused as well.
+    from whip.fwadapter.contracts import REVOKED_SHA256
+    from whip.fwadapter.registry import REVOKED_PAYLOAD_SHA256
+    payload_sha = hashlib.sha256(image.path.read_bytes()[0x450:]).hexdigest()
+    if image.sha256 in REVOKED_SHA256 or payload_sha in REVOKED_PAYLOAD_SHA256 | REVOKED_SHA256:
+        raise FlashAborted("revoked image: listed in the firmware adapter's deny-list "
+                           "(file or payload SHA-256)")
 
     if entry is None:
         if not allow_unpinned:
@@ -331,6 +405,15 @@ async def flash_connected(client, device_info, image_path: Path, init_type: int,
             f"ring reports {device_info.hardware!r}"
         )
     _emit(progress, stage="fact", name="hardware match", value="OK")
+
+    lineage_images = lineage_locked_images(device_info.firmware)
+    if lineage_images is not None and image.sha256 not in lineage_images:
+        raise FlashAborted(
+            f"ring firmware {device_info.firmware!r} accepts only images built from "
+            f"its own installed code; {image.path.name} was built from a different build"
+        )
+    if why := generic_target_refusal(image.sha256, device_info.firmware):
+        raise FlashAborted(why)
 
     if has_compatibility_rules(entry):
         if not firmware_is_compatible(entry, device_info.hardware or "",

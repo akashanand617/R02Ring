@@ -1,0 +1,110 @@
+{
+ "admission": "ADMITTED by Akash Anand, 2026-12-17 (approved in session after the D507 baseline; recorded by Claude) for the D507 proof of concept. Automated criteria: layout-A parameters reproduce fwoptical_unified.HELPER_BLOB; these bytes equal a fresh clang run; emulated hook, idle-hold, disconnect and advertising proofs pass on stock 3.12.02, D507 3.12.01 and RT12COL 1.00.00. Never booted on hardware.",
+ "admitted": true,
+ "align": 4,
+ "code": "05490978042906d09e46f8b50446034b9847034b1847184700000000000000000000000006480078042805d105480078022801d100207047a07900287047000000000000000000009e4608b500216a461170002805d0012805d002280bd0012008bd117008e0084b1b78042b01d1002002e05a2000e0a5201070012269467b20024b984708bd0000000000000000000010b5074b9847074c6078042806d100206070207020461030034b984710bd0000000000000000000000000000",
+ "exports": {
+  "chip_control": 72,
+  "disconnect_cleanup": 144,
+  "idle_guard": 36,
+  "sensor_enable_gate": 0
+ },
+ "name": "stk_gesture_b",
+ "reference_bias": 8544176,
+ "reference_host": "x48-branch",
+ "reference_host_offset": 49284,
+ "reference_image_sha256": "b58fd30355d9c88ff7a8331c83e4c3d2808fa0463d8f03f27f4d7191a5b750b0",
+ "reference_sha256": "c32c2fd245762d59cb4e4f1bee1c4960f5e4a3b8cd72f3e56b031320877ec3c7",
+ "reference_symbols": {
+  "chip_write": 60946,
+  "disc_cleanup": 29290,
+  "indicator_cancel": 15532,
+  "link_state_ram": 2137617,
+  "mode_byte_ram": 2137265,
+  "sensor_enable_resume": 63532,
+  "state_base_ram": 2137264,
+  "timer_stop_delete": 15920
+ },
+ "requires": [
+  "layout:B",
+  "chip:0x23"
+ ],
+ "schema": "whip.fwadapter.template.v1",
+ "slots": [
+  [
+   24,
+   "lit_ram",
+   "mode_byte_ram",
+   0
+  ],
+  [
+   28,
+   "lit_thumb",
+   "indicator_cancel",
+   0
+  ],
+  [
+   32,
+   "lit_thumb",
+   "sensor_enable_resume",
+   0
+  ],
+  [
+   64,
+   "lit_ram",
+   "mode_byte_ram",
+   0
+  ],
+  [
+   68,
+   "lit_ram",
+   "link_state_ram",
+   0
+  ],
+  [
+   136,
+   "lit_ram",
+   "mode_byte_ram",
+   0
+  ],
+  [
+   140,
+   "lit_thumb",
+   "chip_write",
+   0
+  ],
+  [
+   176,
+   "lit_thumb",
+   "disc_cleanup",
+   0
+  ],
+  [
+   180,
+   "lit_ram",
+   "state_base_ram",
+   0
+  ],
+  [
+   184,
+   "lit_thumb",
+   "timer_stop_delete",
+   0
+  ]
+ ],
+ "source": "whip/fwadapter/helpers_src/stk_gesture_core.S",
+ "source_sha256": "c5faf5bd66a05a8210b84dc43964e0f52a5e5b74321ebde4c9d106803572c6d6",
+ "toolchain": {
+  "clang": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+  "defines": [
+   "LAYOUT_B=1"
+  ],
+  "flags": [
+   "--target=armv6m-none-eabi",
+   "-mcpu=cortex-m0plus",
+   "-mthumb",
+   "-ffreestanding",
+   "-c"
+  ]
+ }
+}

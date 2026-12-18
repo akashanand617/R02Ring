@@ -445,6 +445,79 @@ enum R02DFU {
 enum FirmwareIdentity {
     static let stockVersion = "RT02CR_3.12.02_260824"
     static let gestureVersion = "RT02CR_3.12.07_260514"
+    /// Factory RT02CR versions observed on real rings whose code no bundled
+    /// image was built from. Health sync uses the standard UART protocol and is
+    /// allowed; every firmware install is refused, because no bundled image has
+    /// been validated against them.
+    /// 3.12.91 is 3.12.01 with only the raw-motion period byte changed (25 Hz);
+    /// 3.12.92 also drops the non-accel raw notifications. Health code is the
+    /// factory code in both.
+    /// R02_D507 accel-only 25 Hz build (factory 3.12.01 + period byte, three
+    /// non-accel raw notifies NOPed, version text). Its stock A1 handler gives
+    /// Health-default / temporary-Gesture semantics with host 3B hold and a
+    /// host VC30F STOP; there is no firmware lease. Gesture control is enabled
+    /// only after every changed byte reads back as below.
+    static let d507GestureVersion = "RT02CR_3.12.92_260428"
+    static let d507GestureSites: [(site: Site, bytes: [UInt8])] = [
+        (Site(offset: 0x1E48, length: 14), hex("4ff86b46d87401a800bf00bf0bf0")),
+        (Site(offset: 0x1EA4, length: 14), hex("6946c87401a800bf00bf00266946")),
+        (Site(offset: 0x1F62, length: 14), hex("6946c87401a800bf00bf00f0e7fe")),
+        (Site(offset: 0x2240, length: 14), hex("687878703c4804220123d2003e49")),
+        (Site(offset: 0x1EF6, length: 14), hex("20002f7b8200332e31322e39325f")),
+        (Site(offset: 0x7736, length: 14), hex("303243525f00332e31322e39325f")),
+        (Site(offset: 0x90AE, length: 14), hex("303243525f00332e31322e39325f")),
+    ]
+
+    /// R02_D507 firmware-adapter build (whip/fwadapter profile d507_gesture_conn,
+    /// SHA-256 d6ffac6f…6e1d): factory 3.12.01 + 3.12.92's rate edits + the
+    /// Health-default / temporary-Gesture helper (optical gate, idle guard,
+    /// disconnect cleanup) + no connection-parameter request. Flashed 2026-12-17:
+    /// 25.01 Hz, 0.49 % loss, no freeze while still without the host 3B hold.
+    /// The adapter manifest still marks the host hold required, so the app keeps
+    /// the .92 gesture path. Windows cover all 235 changed payload bytes.
+    static let d507AdapterVersion = "RT02CR_3.12.95_260428"
+    static let d507AdapterSites: [(site: Site, bytes: [UInt8])] = [
+        (Site(offset: 0x1E50, length: 14), hex("00bf00bf0bf01fff264cfd8f4034")),
+        (Site(offset: 0x1EAA, length: 14), hex("00bf00bf002669460e838e838e82")),
+        (Site(offset: 0x1F01, length: 14), hex("39355f0000000032363034323800")),
+        (Site(offset: 0x1F68, length: 14), hex("00bf00bf00f0e7fe002824d06878")),
+        (Site(offset: 0x21D2, length: 14), hex("042078700af070fb042078700120")),
+        (Site(offset: 0x2246, length: 14), hex("04220123d2003e49103801f05afd")),
+        (Site(offset: 0x690E, length: 14), hex("05f0affa2046ff38143811d02046")),
+        (Site(offset: 0x7741, length: 14), hex("39355f0000000032363034323800")),
+        (Site(offset: 0x90B9, length: 14), hex("39355f0000000032363034323800")),
+        (Site(offset: 0x93F4, length: 14), hex("00bf00bf0120a07000232a463d49")),
+        (Site(offset: 0xBD5E, length: 14), hex("1cd0ade000212220fff7fffd0021")),
+        (Site(offset: 0xBDE0, length: 14), hex("05490978042906d09e46f8b50446")),
+        (Site(offset: 0xBDEE, length: 14), hex("034b9847034b18471847a59c2000")),
+        (Site(offset: 0xBDFC, length: 14), hex("559c820015548300064800780428")),
+        (Site(offset: 0xBE0A, length: 14), hex("05d105480078022801d100207047")),
+        (Site(offset: 0xBE18, length: 14), hex("a079002870470000a59c2000019e")),
+        (Site(offset: 0xBE26, length: 14), hex("20009e4608b500216a4611700028")),
+        (Site(offset: 0xBE34, length: 14), hex("05d0012805d002280bd0012008bd")),
+        (Site(offset: 0xBE42, length: 14), hex("117008e0084b1b78042b01d10020")),
+        (Site(offset: 0xBE50, length: 14), hex("02e05a2000e0a520107001226946")),
+        (Site(offset: 0xBE5E, length: 14), hex("7b20024b984708bd0000a59c2000")),
+        (Site(offset: 0xBE6C, length: 14), hex("634a830010b5074b9847074c6078")),
+        (Site(offset: 0xBE7A, length: 14), hex("042806d100206070207020461030")),
+        (Site(offset: 0xBE88, length: 14), hex("034b984710bd0000efcf8200a49c")),
+        (Site(offset: 0xBE96, length: 14), hex("2000e59c820014fe122401226946")),
+        (Site(offset: 0xC886, length: 14), hex("fff7bdfa0ed0fff736fafff7d4fe")),
+        (Site(offset: 0xF45C, length: 14), hex("7346fcf7bffc20fc744900200870")),
+        (Site(offset: 0x120CE, length: 14), hex("7346f9f7aafe1170002805d00128")),
+    ]
+
+    private static func hex(_ string: String) -> [UInt8] {
+        stride(from: 0, to: string.count, by: 2).map {
+            let start = string.index(string.startIndex, offsetBy: $0)
+            return UInt8(string[start..<string.index(start, offsetBy: 2)], radix: 16)!
+        }
+    }
+
+    static let syncOnlyStockVersions: Set<String> = [
+        "RT02CR_3.12.01_260428", "RT02CR_3.12.91_260428", "RT02CR_3.12.92_260428",
+        "RT02CR_3.12.95_260428",
+    ]
     static let rt12colStockVersion = "RT12COL_1.00.00_260520"
     static let rt12colUnifiedV1Version = "RT12COL_1.00.01_260927"
     static let rt12colUnifiedV2Version = "RT12COL_1.00.02_260927"

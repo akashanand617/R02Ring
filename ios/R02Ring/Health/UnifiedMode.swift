@@ -237,6 +237,9 @@ final class A1UnifiedModeTransport: UnifiedModeTransport {
     private let charging: () -> Bool
     private let clock: () -> TimeInterval
     private let requiresMotionHold: Bool
+    /// R02_D507 3.12.92: the stock A1 04 starts the VC30F, so entry also sends
+    /// the measured optical STOP after the hold.
+    private let stopsOpticsOnEntry: Bool
     private let firmwareLeaseSeconds: Int
     private var current: ModeStatus
     private var sequence: UInt32 = 0
@@ -283,6 +286,7 @@ final class A1UnifiedModeTransport: UnifiedModeTransport {
 
     init(link: any A1ModeLink, charging: @escaping () -> Bool,
          requiresMotionHold: Bool = false,
+         stopsOpticsOnEntry: Bool = false,
          firmwareLeaseSeconds: Int = 0,
          connectionID: UInt64 = UInt64.random(in: 1...UInt64.max),
          clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
@@ -291,6 +295,7 @@ final class A1UnifiedModeTransport: UnifiedModeTransport {
         self.charging = charging
         self.clock = clock
         self.requiresMotionHold = requiresMotionHold
+        self.stopsOpticsOnEntry = stopsOpticsOnEntry
         self.firmwareLeaseSeconds = firmwareLeaseSeconds
         current = ModeStatus(bootID: connectionID, session: 0, mode: .health, charging: charging())
     }
@@ -399,6 +404,9 @@ final class A1UnifiedModeTransport: UnifiedModeTransport {
                     self?.armStart(id: id)
                     if self?.requiresMotionHold == true {
                         try await self?.writeSpaced(ColmiR02Protocol.gestureMotionHoldPacket(enabled: true))
+                    }
+                    if self?.stopsOpticsOnEntry == true {
+                        try await self?.writeSpaced(ColmiR02Protocol.opticalStopPacket)
                     }
                 }
                 catch { self?.entryWriteFailed(id: id, session: next, error: error) }

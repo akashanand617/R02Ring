@@ -1,0 +1,21 @@
+{
+  "address": 8544256,
+  "bytes": 136956,
+  "firmware": "RT02CR_3.12.01_260428",
+  "flashing": false,
+  "hardware": "RT02CR_V3.1",
+  "header_payload_sha_matches": false,
+  "headers_equal": true,
+  "install_approved": false,
+  "name": "COLMI R02_D507",
+  "partition_sha256": "764da64eb02b56b090a8e9f4372a5e1f6f4c7ff13107513eaa7543a1abca58d9",
+  "payload_bytes": 135932,
+  "payload_sha256": "2260bc4a46050f791101cffcaa214230cfa8b77cff0c8e91a3609336f4f9cabd",
+  "quarantined_status_notifications": 4,
+  "requests": 9932,
+  "resumed_payload_bytes": 0,
+  "retries": false,
+  "schema": "whip.rt02cr.installed-partition.v1",
+  "sensor_commands": false,
+  "stored_payload_sha256": "c10b77dcd7f765537d6c8f3a4da7ab623bd4471163ef00e0540b16ddeff6babd"
+}
