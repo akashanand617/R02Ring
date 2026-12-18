@@ -1,0 +1,157 @@
+{
+  "admission": "NOT ADMITTED: mechanically derived from the reviewed RT12COL V6 helper; its reference instantiation equals fwrt12col_unified.V6_HELPER_BYTES (and V7_HELPER_BYTES with CTRL1 0x51). Admission is a human decision. Builds using it stay ANALYSIS_ONLY. V6 is off-ring tested only; this template proves nothing about a ring.",
+  "admitted": false,
+  "align": 4,
+  "assembly_source": "firmware/rt12col_gesture_helpers_v6.S",
+  "assembly_source_sha256": "85d0e77649d70685cd6de014dd9cfaa50d8d5062ccdac84c69e4937b2ac876a6",
+  "code": "3348407804280ad03221202000bf10b53e7100f004f8002000bf00bf10bd10b50121342000bf00bf1021252000bf00bf6121202000bf00bf10bd10b504462449002008800871402000bf00bf204600bf00bf3221202000bf00bf5021252000bf00bf4121342000bf00bf82b0012000020090684600bf00bf002802d1012000bf00bf02b010bd10b500bf00bf104c6078042803d120461030fff7cfff10bd10b50b4c207901302071fa2803d320461030fff7c3ff10bd10b50548203000bf00bf402000bf00bf042078700120387010bd00000000",
+  "driver": "LIS2DW12",
+  "driver_symbols": [
+    "lis_write",
+    "motion_state_set",
+    "motion_release"
+  ],
+  "exports": {
+    "disconnect_restore": 134,
+    "gesture_config_common": 30,
+    "lease_tick": 158,
+    "lis2dw12_gesture_config": 0,
+    "raw_first_entry": 182,
+    "raw_start_config": 14,
+    "restore_stock": 58
+  },
+  "name": "lis2dw12_v6",
+  "parameters": {
+    "gesture_ctrl1": {
+      "allowed": [
+        97,
+        81
+      ],
+      "default": 97,
+      "meaning": "LIS2DW12 CTRL1 written on Gesture entry: 0x61 = 200 Hz LP2 (V6), 0x51 = 100 Hz LP2 (V7 comparison)",
+      "offset": 48
+    }
+  },
+  "reference_bias": 8544176,
+  "reference_host": "x48-branch",
+  "reference_host_offset": 49252,
+  "reference_image_sha256": "b180b27a3fddd24db8a49de7c6b0041b94621062187300ceeb79af3d7908c639",
+  "reference_sha256": "76d309fc86a95b1bfe05fbfee3eb3dc7fa1e8f66cf2d9e2febef9aff93a2db62",
+  "reference_sha256_ctrl1_0x51": "9a50dee9776b09a0a316a5c5de05d7f33735af83a69af18c7f240ea4a41c2b4c",
+  "reference_symbols": {
+    "disc_cleanup": 28766,
+    "lis_write": 48356,
+    "motion_release": 50716,
+    "motion_state_set": 54280,
+    "owner_release": 56088,
+    "owner_request": 56114,
+    "producer": 7662,
+    "state_base_ram": 2137300,
+    "timer_stop_delete": 15680
+  },
+  "requires": [
+    "chip:0x44",
+    "layout:B"
+  ],
+  "schema": "whip.fwadapter.template.v1",
+  "slots": [
+    [
+      12,
+      "b11",
+      "lis_write",
+      0
+    ],
+    [
+      24,
+      "bl",
+      "producer",
+      0
+    ],
+    [
+      36,
+      "bl",
+      "lis_write",
+      0
+    ],
+    [
+      44,
+      "bl",
+      "lis_write",
+      0
+    ],
+    [
+      52,
+      "bl",
+      "lis_write",
+      0
+    ],
+    [
+      72,
+      "bl",
+      "owner_release",
+      0
+    ],
+    [
+      78,
+      "bl",
+      "timer_stop_delete",
+      0
+    ],
+    [
+      86,
+      "bl",
+      "lis_write",
+      0
+    ],
+    [
+      94,
+      "bl",
+      "lis_write",
+      0
+    ],
+    [
+      102,
+      "bl",
+      "lis_write",
+      0
+    ],
+    [
+      116,
+      "bl",
+      "motion_state_set",
+      0
+    ],
+    [
+      126,
+      "bl",
+      "motion_release",
+      0
+    ],
+    [
+      136,
+      "bl",
+      "disc_cleanup",
+      0
+    ],
+    [
+      188,
+      "bl",
+      "owner_release",
+      0
+    ],
+    [
+      194,
+      "bl",
+      "owner_request",
+      0
+    ],
+    [
+      208,
+      "lit_ram",
+      "state_base_ram",
+      0
+    ]
+  ],
+  "source": "whip/fwrt12col_unified.py:V6_HELPER_TEMPLATE",
+  "source_sha256": "5743b69e0b55784c89c930c8a42d2d2bb3d571e74403ee6b6fbcb6733fd608c9"
+}

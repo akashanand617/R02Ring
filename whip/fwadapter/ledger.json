@@ -1,0 +1,280 @@
+{
+ "schema": "whip.fwadapter.ledger.v1",
+ "note": "Content-hash ledger. Hashes only; no offsets. reviewed_by is null on every seeded row: only a human edit of this file may set it, and a forward build on an unreviewed base is capped at ANALYSIS_ONLY. sitemap_digest is the SiteMap.digest locate() must reproduce for a base_eligible row (LOCATE_REGRESSION). Digests for the five archived base_eligible rows were seeded from the locator on 2026-12-16 (signature-soundness-r1 fix); a reviewed base_eligible row WITHOUT a digest is capped at ANALYSIS_ONLY (fails closed). Any locator change that moves a site changes these digests and must be re-reviewed, never silently re-seeded. driver_sites_digest (part -> DriverSites.digest) pins a sensor driver's own located symbols the same way (phase-2 review regression-and-safety-02); seeded 2026-12-17 for rt12col/stock-1.00.00 LIS2DW12 from drivers.locate_driver, the same locator whose V6/V7 output the reproduce --features oracle comparison checks byte-for-byte. Re-seeded 2026-12-16 (review r2 fixes): the protected set grew (boot chain into service setup, the DFU command state machine and its flash tables, service setup's call closure and tables), the DFU closure was extended, RAM-executed BL edges were added and twelve tautological second routes were removed (declared single-route); a script compared every site offset/length/form, symbol, service and notify slot of the five rows against the pre-change locator and found them identical before re-seeding. base_row (2026-12-17) declares the ledger row a derived row was built from; attest.plan_chip_id accepts a ring running a derived build only through it (the derived file re-hashed against its row, the chip-ID derivation proven untouched by its edits).",
+ "rows": [
+  {
+   "id": "rt02cr/stock-3.12.02",
+   "label": "RT02CR vendor stock 3.12.02 (CDN)",
+   "family": "rt02cr",
+   "embedded_version": "3.12.02_260824",
+   "kind": "vendor",
+   "file_sha256": "b58fd30355d9c88ff7a8331c83e4c3d2808fa0463d8f03f27f4d7191a5b750b0",
+   "payload_sha256": "0df31ca7bee864e0d9a91ae243c6d36d2685f95a83af8ec87c38c293e6b79dc7",
+   "base_eligible": true,
+   "sitemap_digest": "098b65daeb8b828bff518c8d5eb32cda478e981895ac0be87d768c0efe94b36d",
+   "provenance": "firmware/SHA256SUMS; docs/R02_FIRMWARE_FAMILIES.md 1.2",
+   "reviewed_by": null,
+   "static_findings": [
+    "vendor header: not_ready set, stored SHA stale (installer-filled)"
+   ]
+  },
+  {
+   "id": "rt02cr/25hz",
+   "label": "RT02CR 3.12.07 lineage, raw immediate #4 (25 Hz)",
+   "family": "rt02cr",
+   "embedded_version": "3.12.07_260514",
+   "kind": "upstream",
+   "file_sha256": "f13e63d3fdef3b10aa20fd4e0672077b66f60bb19c689ef64053840e4d35d3d9",
+   "payload_sha256": "2a8840709c624b34ca68db82cccdfdc6d54d2e6f1781461949ecd3d05c841fa0",
+   "base_eligible": true,
+   "sitemap_digest": "0b1e92723ab0d0934a1dba21b50143806279c34d6344a4a62afe26b9874bf76a",
+   "provenance": "firmware/SHA256SUMS; docs/R02_FIRMWARE_FAMILIES.md 1.2",
+   "reviewed_by": null,
+   "static_findings": [
+    "wrapper string RT02CR_3.12.00_251205 differs from the embedded 3.12.07 record"
+   ]
+  },
+  {
+   "id": "rt02cr/33hz",
+   "label": "RT02CR 3.12.07 lineage, raw immediate #3 (33 Hz)",
+   "family": "rt02cr",
+   "embedded_version": "3.12.07_260514",
+   "kind": "upstream",
+   "file_sha256": "a3b160f8fc366fa1cb3b6d0048559c0ab2a4c1ecbcd5397e2bb08fdd8290b67a",
+   "payload_sha256": "f104c80ea561f0fc6dcab88f5cc86ef89ca2b826dfa3467502fe53449761d41a",
+   "base_eligible": true,
+   "sitemap_digest": "8b790719ff6546b571581bde9371e72d49d31adeca459003bb42d1ef7af020c2",
+   "provenance": "firmware/SHA256SUMS",
+   "reviewed_by": null,
+   "static_findings": []
+  },
+  {
+   "id": "rt02cr/low-latency",
+   "label": "RT02CR 3.12.07 lineage, raw immediate #2 (50 Hz, upstream published)",
+   "family": "rt02cr",
+   "embedded_version": "3.12.07_260514",
+   "kind": "upstream",
+   "file_sha256": "2ea1bb08826891604fb714a3820c859d77f52f8d22f1d9a870db10cd5fbffe34",
+   "payload_sha256": "12a469787a54f970345720a4298a1c6443b11a8fafcc53e36952257e808d53a2",
+   "base_eligible": true,
+   "sitemap_digest": "0a48e611c3f2c8a26767646afa62c2e056c378d8134ed02473e739cf6792679c",
+   "provenance": "firmware/SHA256SUMS",
+   "reviewed_by": null,
+   "static_findings": []
+  },
+  {
+   "id": "rt02cr/d507-stock-3.12.01",
+   "label": "RT02CR factory 3.12.01 (R02_D507 proof-of-concept ring; restore image wrapping the twice-read installed partition)",
+   "family": "rt02cr",
+   "embedded_version": "3.12.01_260428",
+   "kind": "reconstructed",
+   "file_sha256": "e68515bf4f010bb7b6a386f8ce78fd9f315a33a8dc6f1cd22f6ba109e8cdd38b",
+   "payload_sha256": "2260bc4a46050f791101cffcaa214230cfa8b77cff0c8e91a3609336f4f9cabd",
+   "base_eligible": true,
+   "sitemap_digest": "33c7220399bb7188ef00f36caa3f11f4b3206e42daa1a038feb8c8d30825641b",
+   "provenance": "firmware/SHA256SUMS; whip.fwrt02cr_d507.stock_ota of firmware/research/2026-10-10/rt02cr-d507-read (equal to rt02cr-d507-read-verify)",
+   "acquisition_auth": "header-sha256",
+   "acquisition_sha_scheme": "vendor-3region",
+   "reviewed_by": "Akash Anand, 2026-12-17 (approved in session after the D507 baseline; recorded by Claude)",
+   "static_findings": [
+    "installed partition stores the vendor three-region SHA (flags 0x901); the restore container is normalised to the payload SHA",
+    "the D507 ring currently runs 3.12.92 (whip/ring_profile.py), not this image"
+   ],
+   "approved_placements": [
+    "x48-branch"
+   ],
+   "accepted_unmeasured_roles": {
+    "conn_param_call": "Akash Anand, 2026-12-17: flash 3.12.95 (d507_gesture_conn) to test removing the connection-parameter request; D507 3.12.92 and 3.12.94 both fell from ~24 Hz to ~15 Hz ~20 s into a stream"
+   }
+  },
+  {
+   "id": "rt02cr/d507-25hz-3.12.91",
+   "label": "RT02CR D507 3.12.91: raw immediate #4 only (25 Hz on the 3.12.01 base)",
+   "family": "rt02cr",
+   "embedded_version": "3.12.91_260428",
+   "kind": "derived",
+   "base_row": "rt02cr/d507-stock-3.12.01",
+   "file_sha256": "98e7d0485e4494040a9dd2e9ff14931fefd6bbf6ab270f25b451546d3ccd5dc6",
+   "payload_sha256": "59893d03d48bf3e5f333d0581c78e2f867d0ec9c50acd7f9ee7bb1a52583dd2b",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/SHA256SUMS; whip.fwrt02cr_d507.hz25_ota; feature path d507_rate",
+   "reviewed_by": null,
+   "static_findings": [
+    "streams A1 subtypes 1/2/3/5 (accel at about 7 Hz on the ring, whip/fwrt02cr_d507.py)",
+    "no firmware idle guard: needs the host 3B hold (whip/ring_profile.py)"
+   ]
+  },
+  {
+   "id": "rt02cr/d507-accel-3.12.92",
+   "label": "RT02CR D507 3.12.92: raw immediate #4 + subtype 1/2/5 notify calls removed (accel only)",
+   "family": "rt02cr",
+   "embedded_version": "3.12.92_260428",
+   "kind": "derived",
+   "base_row": "rt02cr/d507-stock-3.12.01",
+   "file_sha256": "eb7a540d94cd01a2bab454a199ab6b1d5292be8fff5787ece1c8a43ef3c7232c",
+   "payload_sha256": "4d4cf08d634687fa6a2a5a386018a04b3da91d7c757334c7b1e407548e2d9bc5",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/SHA256SUMS; whip.fwrt02cr_d507.accel_only_ota; feature path d507_accel",
+   "reviewed_by": null,
+   "static_findings": [
+    "this repository's build, not vendor stock (corrects registry.RESERVED_DIS)",
+    "no firmware idle guard: needs the host 3B hold (whip/ring_profile.py)"
+   ]
+  },
+  {
+   "id": "rt02cr/optical-off-v1",
+   "label": "RT02CR optical-off V1 (47 payload bytes vs the 25 Hz base; superseded, never flashed; not the one-halfword --no-optical build)",
+   "family": "rt02cr",
+   "embedded_version": "3.12.07_260514",
+   "kind": "derived",
+   "file_sha256": "f862e5bb1b65ff43d6133524d20fd82bcbc072bd8a1245a9927367993a213f27",
+   "payload_sha256": "360fcc2d8fbf3ed48c9c5b4e8f9580bc3cc4d9fcf6b6967487bbaaff6a98440c",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/ (not in SHA256SUMS)",
+   "reviewed_by": null,
+   "static_findings": []
+  },
+  {
+   "id": "rt02cr/optical-off-v2",
+   "label": "RT02CR optical-off V2",
+   "family": "rt02cr",
+   "embedded_version": "3.12.07_260514",
+   "kind": "derived",
+   "file_sha256": "0d18a0fa860d58ab8f984b5f542f45dac105241f47bf1c2af41321eb0431e14c",
+   "payload_sha256": "95baa4e8c9c20fca35d6aaa9aed305eabb64523afad57fc4ce366fff601d6536",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/SHA256SUMS; whip.fwoptical.build",
+   "reviewed_by": null,
+   "static_findings": [
+    "optical health globally disabled"
+   ]
+  },
+  {
+   "id": "rt12col/stock-1.00.00",
+   "label": "RT12COL stock 1.00.00 (reconstructed from a dual read)",
+   "family": "rt12col",
+   "embedded_version": "1.00.00_260520",
+   "kind": "reconstructed",
+   "file_sha256": "b180b27a3fddd24db8a49de7c6b0041b94621062187300ceeb79af3d7908c639",
+   "payload_sha256": "ffb4cfe62eb34bb32a6a36bd31ff88e3937d155352f0336d84745c1937b08da5",
+   "base_eligible": true,
+   "sitemap_digest": "daf1a7b4445ba74bce70ecba31182a39a38211c1155a91a29f074208e0c08217",
+   "driver_sites_digest": {
+    "LIS2DW12": "abdf1a983e8ee2bac36f8fad21496d67b361c8a778642345b8cde6fbbd7276ff"
+   },
+   "provenance": "firmware/SHA256SUMS; whip.fwrt12col.reconstruct_stock_ota",
+   "reviewed_by": null,
+   "static_findings": [
+    "installed header SHA stale; normalised by dual read"
+   ]
+  },
+  {
+   "id": "rt12col/v1",
+   "label": "RT12COL V1",
+   "family": "rt12col",
+   "embedded_version": "1.00.01_260927",
+   "kind": "derived",
+   "file_sha256": "52736f328dd2ea60e284a25438284447b54837e93a0dbcc2da88737968b4483b",
+   "payload_sha256": "d789014d1efe55a04d572b294bb764fa43de324b56f02c39bcb27329848dec19",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/SHA256SUMS",
+   "reviewed_by": null,
+   "static_findings": []
+  },
+  {
+   "id": "rt12col/v2",
+   "label": "RT12COL V2",
+   "family": "rt12col",
+   "embedded_version": "1.00.02_260927",
+   "kind": "derived",
+   "file_sha256": "cca729f1b36543bea9d1076c8cf7a39542db608df40e24b9ce2920753e2efab4",
+   "payload_sha256": "f11021855ce44d6189e627f03c257292aecf0a8c4121f03cb576ec31610eec16",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/SHA256SUMS",
+   "reviewed_by": null,
+   "static_findings": []
+  },
+  {
+   "id": "rt12col/v6",
+   "label": "RT12COL V6",
+   "family": "rt12col",
+   "embedded_version": "1.00.06_260927",
+   "kind": "derived",
+   "file_sha256": "e92c5bc0d2751c3348aeea56ece4e5b5693baf1f6ba45c2a869c2d79729e134d",
+   "payload_sha256": "271e3ddfbd0656e28f1cb81804283f5e8f077ee564d1e3f40825c65248e8a12a",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/SHA256SUMS",
+   "reviewed_by": null,
+   "static_findings": [
+    "passes a RAM address where stock passes the 0xFFFF mask (defect class D3)"
+   ]
+  },
+  {
+   "id": "rt12col/v7",
+   "label": "RT12COL V7",
+   "family": "rt12col",
+   "embedded_version": "1.00.07_260927",
+   "kind": "derived",
+   "file_sha256": "cb815abea8d0ed0b4734b83790a45f632113e0bed4184de606b897727d4e9bd5",
+   "payload_sha256": "7d0f707e197c38a2df401c6486c584ae0e63a20451f3e8c2b256bd06775a8396",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/SHA256SUMS",
+   "reviewed_by": null,
+   "static_findings": []
+  },
+  {
+   "id": "rt12col/v8",
+   "label": "RT12COL V8 HID",
+   "family": "rt12col",
+   "embedded_version": "1.00.08_260929",
+   "kind": "derived",
+   "file_sha256": "a8be4e97051b25adffaadfd7f23632c54f396c6711960edf7dd0bfce9d683fc6",
+   "payload_sha256": "8305790af5187d454681069006d88d9b4e703cf74e773b8ae75ec130a770ba9a",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/SHA256SUMS",
+   "reviewed_by": null,
+   "static_findings": []
+  },
+  {
+   "id": "rt12col/v9",
+   "label": "RT12COL V9 HID (do not flash)",
+   "family": "rt12col",
+   "embedded_version": "1.00.09_260929",
+   "kind": "derived",
+   "file_sha256": "27fdfa741407da90def1a1124f8f551503d519d8ef730d30e61fa195476339ef",
+   "payload_sha256": "a6de538699e41d695829e609bc1cc8255da960256107721384a91733d9a4e8fe",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/SHA256SUMS",
+   "reviewed_by": null,
+   "static_findings": [
+    "sender BL targets a mid-function address (defect class D2)"
+   ]
+  },
+  {
+   "id": "rt12col/v10",
+   "label": "RT12COL V10 HID (do not flash)",
+   "family": "rt12col",
+   "embedded_version": "1.00.10_260929",
+   "kind": "derived",
+   "file_sha256": "7e04ae9973341233d2dbbe06fc6eb4c228aab625b1c3687462416edbe7d21ce2",
+   "payload_sha256": "10b15a9431ea3558d7b1f8e62693a5e5b537fb4ef9c890b66f5dd16dc61728fa",
+   "base_eligible": false,
+   "sitemap_digest": null,
+   "provenance": "firmware/SHA256SUMS",
+   "reviewed_by": null,
+   "static_findings": [
+    "sender BL targets a mid-function address (defect class D2)"
+   ]
+  }
+ ]
+}

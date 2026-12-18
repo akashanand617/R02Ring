@@ -134,6 +134,11 @@ enum ColmiR02Protocol {
         packet(command: 0x3b, payload: [0x02, 0x01, enabled ? 0x03 : 0x00])
     }
 
+    /// Vendor CE diagnostic write: VC30F (I2C 0x33) register 0x7B <- 0x00,
+    /// the optical STOP measured dark on a worn R02_D507 with fresh 25 Hz
+    /// motion (2026-10-16). Stock Health restarts the sensor when it needs it.
+    static let opticalStopPacket = packet(command: 0xce, payload: [0x02, 0x33, 0x7b, 0x01, 0x00])
+
     static func checksum<S: Sequence>(_ bytes: S) -> UInt8 where S.Element == UInt8 {
         UInt8(truncatingIfNeeded: bytes.reduce(0) { $0 + Int($1) })
     }

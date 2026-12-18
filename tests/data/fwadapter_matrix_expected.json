@@ -1,0 +1,1249 @@
+{
+ "cells": [
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "feature needs LIS2DW12; family documents STK8321",
+   "status": "PART_ABSENT",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "rt12col_v1_extras",
+   "images": [
+    [
+     "rt12col/stock-1.00.00",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "REPRODUCES",
+   "tier_ceiling": "REPRODUCTION_ONLY"
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "no image in repo",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "no public or repo image",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "rt12col_v1_extras",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "optical_record",
+   "images": [
+    [
+     "rt02cr/stock-3.12.02",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/25hz",
+     "REFUSED R-RECIPE-NONE at P5: {\"layout\": \"A\"}"
+    ],
+    [
+     "rt02cr/33hz",
+     "REFUSED R-RECIPE-NONE at P5: {\"layout\": \"A\"}"
+    ],
+    [
+     "rt02cr/low-latency",
+     "REFUSED R-RECIPE-NONE at P5: {\"layout\": \"A\"}"
+    ],
+    [
+     "rt02cr/d507-stock-3.12.01",
+     "PLANNED"
+    ]
+   ],
+   "reason": "rt02cr/25hz: REFUSED R-RECIPE-NONE at P5: {\"layout\": \"A\"}; rt02cr/33hz: REFUSED R-RECIPE-NONE at P5: {\"layout\": \"A\"}; rt02cr/low-latency: REFUSED R-RECIPE-NONE at P5: {\"layout\": \"A\"}",
+   "status": "REFUSED",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "optical_record",
+   "images": [
+    [
+     "rt12col/stock-1.00.00",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "optical_record",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "optical_record",
+   "images": [],
+   "reason": "no image in repo",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "optical_record",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "optical_record",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "optical_record",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "optical_record",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "optical_record",
+   "images": [],
+   "reason": "no public or repo image",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "optical_record",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "optical_record",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "optical_record",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "feature needs LIS2DW12; family documents STK8321",
+   "status": "PART_ABSENT",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "lis_gesture_session",
+   "images": [
+    [
+     "rt12col/stock-1.00.00",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "no image in repo",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "no public or repo image",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "lis_gesture_session",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "feature needs LIS2DW12; family documents STK8321",
+   "status": "PART_ABSENT",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "lis_gesture_session_odr100",
+   "images": [
+    [
+     "rt12col/stock-1.00.00",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "REPRODUCES",
+   "tier_ceiling": "REPRODUCTION_ONLY"
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "no image in repo",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "no public or repo image",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "lis_gesture_session_odr100",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "hid",
+   "images": [],
+   "reason": "ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "NOT_PORTED",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "hid",
+   "images": [],
+   "reason": "ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "NOT_PORTED",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "hid",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed; feature also not ported: ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "hid",
+   "images": [],
+   "reason": "no image in repo; feature also not ported: ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "hid",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict; feature also not ported: ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "hid",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400; feature also not ported: ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "hid",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA; feature also not ported: ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "hid",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product; feature also not ported: ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "hid",
+   "images": [],
+   "reason": "no public or repo image; feature also not ported: ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "hid",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec; feature also not ported: ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "hid",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec; feature also not ported: ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "hid",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image; feature also not ported: ring-sent HID gave no working control on the phone; V8-V10 are oracle reproductions only",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "rate25",
+   "images": [
+    [
+     "rt02cr/stock-3.12.02",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/25hz",
+     "already-satisfied"
+    ],
+    [
+     "rt02cr/33hz",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/low-latency",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/d507-stock-3.12.01",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "rate25",
+   "images": [
+    [
+     "rt12col/stock-1.00.00",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "rate25",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "rate25",
+   "images": [],
+   "reason": "no image in repo",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "rate25",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "rate25",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "rate25",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "rate25",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "rate25",
+   "images": [],
+   "reason": "no public or repo image",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "rate25",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "rate25",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "rate25",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "raw_rate_25hz",
+   "images": [
+    [
+     "rt02cr/stock-3.12.02",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/25hz",
+     "already-satisfied"
+    ],
+    [
+     "rt02cr/33hz",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/low-latency",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/d507-stock-3.12.01",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "raw_rate_25hz",
+   "images": [
+    [
+     "rt12col/stock-1.00.00",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "raw_rate_25hz",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "raw_rate_25hz",
+   "images": [],
+   "reason": "no image in repo",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "raw_rate_25hz",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "raw_rate_25hz",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "raw_rate_25hz",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "raw_rate_25hz",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "raw_rate_25hz",
+   "images": [],
+   "reason": "no public or repo image",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "raw_rate_25hz",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "raw_rate_25hz",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "raw_rate_25hz",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "accel_only_notify",
+   "images": [
+    [
+     "rt02cr/stock-3.12.02",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/25hz",
+     "already-satisfied"
+    ],
+    [
+     "rt02cr/33hz",
+     "already-satisfied"
+    ],
+    [
+     "rt02cr/low-latency",
+     "already-satisfied"
+    ],
+    [
+     "rt02cr/d507-stock-3.12.01",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "accel_only_notify",
+   "images": [
+    [
+     "rt12col/stock-1.00.00",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "accel_only_notify",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "accel_only_notify",
+   "images": [],
+   "reason": "no image in repo",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "accel_only_notify",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "accel_only_notify",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "accel_only_notify",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "accel_only_notify",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "accel_only_notify",
+   "images": [],
+   "reason": "no public or repo image",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "accel_only_notify",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "accel_only_notify",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "accel_only_notify",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "gesture_core",
+   "images": [
+    [
+     "rt02cr/stock-3.12.02",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/25hz",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/33hz",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/low-latency",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/d507-stock-3.12.01",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "feature needs sensor-driver hooks; the LIS2DW12 driver has none",
+   "status": "NOT_PORTED",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "no image in repo",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "no public or repo image",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "gesture_core",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "stk_core",
+   "images": [
+    [
+     "rt02cr/stock-3.12.02",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/25hz",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/33hz",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/low-latency",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/d507-stock-3.12.01",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "feature needs sensor-driver hooks; the LIS2DW12 driver has none",
+   "status": "NOT_PORTED",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "no image in repo",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "no public or repo image",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "stk_core",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT02CR_V3.1",
+   "feature": "no_conn_param_request",
+   "images": [
+    [
+     "rt02cr/stock-3.12.02",
+     "PLANNED"
+    ],
+    [
+     "rt02cr/25hz",
+     "already-satisfied"
+    ],
+    [
+     "rt02cr/33hz",
+     "already-satisfied"
+    ],
+    [
+     "rt02cr/low-latency",
+     "already-satisfied"
+    ],
+    [
+     "rt02cr/d507-stock-3.12.01",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT12COL_V1.0",
+   "feature": "no_conn_param_request",
+   "images": [
+    [
+     "rt12col/stock-1.00.00",
+     "PLANNED"
+    ]
+   ],
+   "reason": null,
+   "status": "PLANNED",
+   "tier_ceiling": "ANALYSIS_ONLY"
+  },
+  {
+   "family": "RT02R_V3.1",
+   "feature": "no_conn_param_request",
+   "images": [],
+   "reason": "no image in repo; public notes say same body as RT02CR [S Nosh118], not assumed",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT09_V3.1",
+   "feature": "no_conn_param_request",
+   "images": [],
+   "reason": "no image in repo",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RT11CR_V1.0",
+   "feature": "no_conn_param_request",
+   "images": [],
+   "reason": "no image in repo; public boot validation reported strict",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY02_V3.0",
+   "feature": "no_conn_param_request",
+   "images": [],
+   "reason": "no image in repo; app base 0x824000 differs from the port's 0x826400",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY03CR_V1.0",
+   "feature": "no_conn_param_request",
+   "images": [],
+   "reason": "no image in repo; public reports strict SHA",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V1.0",
+   "feature": "no_conn_param_request",
+   "images": [],
+   "reason": "no image in repo; wristband lineage, unclear product",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "RY10HCR",
+   "feature": "no_conn_param_request",
+   "images": [],
+   "reason": "no public or repo image",
+   "status": "NO_IMAGE",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R02_V3.0",
+   "feature": "no_conn_param_request",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "R01_V1.0",
+   "feature": "no_conn_param_request",
+   "images": [],
+   "reason": "BlueX container; the port refuses R-CONTAINER-FOREIGN; no codec",
+   "status": "FOREIGN_CONTAINER",
+   "tier_ceiling": null
+  },
+  {
+   "family": "SmartHealth R99",
+   "feature": "no_conn_param_request",
+   "images": [],
+   "reason": "different protocol and platform (JieLi, YCBT), not a QRing image",
+   "status": "OUT_OF_SCOPE",
+   "tier_ceiling": null
+  }
+ ],
+ "note": "Reviewed snapshot of matrix.compute(): plan-only statuses of every registered feature x documented family. PLANNED is not built, emulated, booted or physically validated. Regenerate only after reviewing every changed cell.",
+ "schema": "whip.fwadapter.matrix.expected.v1"
+}

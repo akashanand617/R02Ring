@@ -1,0 +1,35 @@
+{
+ "expect_base": [
+  "0c00010993270000fc120200f94c",
+  null
+ ],
+ "expect_target": [
+  null,
+  null
+ ],
+ "installed_build": [
+  "rt02cr/d507-accel-3.12.92",
+  "eb7a540d94cd01a2bab454a199ab6b1d5292be8fff5787ece1c8a43ef3c7232c",
+  "4d4cf08d634687fa6a2a5a386018a04b3da91d7c757334c7b1e407548e2d9bc5"
+ ],
+ "plan_sha256": "2d26546ab790c10c9a07d0c2bb9e827296ab4dd4936a6f83f16334a37c04f2ea",
+ "purpose": "chip-id-attestation",
+ "reads": [
+  [
+   8544256,
+   14
+  ],
+  [
+   2145672,
+   1
+  ]
+ ],
+ "repeats": 2,
+ "ring": {
+  "address": "F6EAEAED-5E4E-170D-26CC-3FB5EB0EFA09",
+  "dis_firmware": "RT02CR_3.12.92_260428",
+  "dis_hardware": "RT02CR_V3.1",
+  "name": "COLMI R02_D507"
+ },
+ "schema": "whip.fwadapter.readplan.v1"
+}

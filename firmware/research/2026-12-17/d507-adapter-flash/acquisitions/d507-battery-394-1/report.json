@@ -1,0 +1,24 @@
+{
+  "automatic_retry": false,
+  "battery": {
+    "charging": false,
+    "percent": 100
+  },
+  "dfu": false,
+  "flashing": false,
+  "install_approved": false,
+  "memory_writes": false,
+  "physically_validated": false,
+  "plan": "fwadapter-battery-v1",
+  "resume": false,
+  "ring": {
+    "address": "F6EAEAED-5E4E-170D-26CC-3FB5EB0EFA09",
+    "dis_firmware": "RT02CR_3.12.94_260428",
+    "dis_hardware": "RT02CR_V3.1",
+    "name": "COLMI R02_D507"
+  },
+  "schema": "whip.fwadapter.acquisition-report.v1",
+  "sensor_commands": false,
+  "settings_commands": false,
+  "transcript_sha256_at_result": "ca9f9517057872cf46900dcec95f02ccaeed0c14ec97e7793ab7be13f9447e7d"
+}

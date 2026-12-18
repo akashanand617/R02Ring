@@ -1,5 +1,43 @@
 # R02Ring — working notes
 
+**New here (person or agent)? Read [docs/START_HERE.md](docs/START_HERE.md) first.** It is
+the current summary: ring status, phone and Mac setup, tests, the firmware adapter
+workflow and the device rules. The sections below are a dated log, newest first; where
+they conflict, the newer section wins.
+
+## D507 runs adapter firmware; cross-family firmware adapter — 2026-12-17
+
+- **Firmware adapter** (`whip/fwadapter/`, [UNIFIED_ADAPTER.md](docs/UNIFIED_ADAPTER.md),
+  [UNIFIED_ADAPTER_PHASE2.md](docs/UNIFIED_ADAPTER_PHASE2.md)): identifies any RT02CR or
+  RT12COL image, locates sites by code pattern, builds features written once (rate,
+  accel-only, no connection-parameter request, Health-default / temporary-Gesture
+  helper, RT12COL sleep-fix session), proves each build (14 static + 8 emulated proofs
+  including startup service registration and advertising, 540-mutant self-test) and
+  writes an image only at tier `OFFLINE_PROVEN`. All 12 pinned images and 5 feature
+  reproductions rebuild byte-identically. A feature × family matrix lists every documented
+  Colmi family with its exact status. ~1,530 Python tests and 405 iOS tests pass.
+- **D507 (`RT02CR_V3.1`, factory `3.12.01`, STK8321 chip ID 0x23 read on the ring)** was
+  flashed with adapter builds after the user's recorded approvals: `3.12.94`
+  (`3d5624dd…2990`) fixed the still-ring freeze; `3.12.95` (`d6ffac6f…6e1d`, current) also
+  removes the ring's repeated connection-update request and streams **25.01 Hz, 0.49 %
+  loss, no frozen run while still, without the host keep-awake**. Both flashes: CHECK ok,
+  re-advertised, post-flash fingerprint `target`. Evidence:
+  `firmware/research/2026-12-17/d507-adapter-flash/`. Not yet measured on `3.12.95`:
+  optical Health after Gesture, Health default after reboot, worn gesture accuracy,
+  battery, a rollback flash.
+- The `gestures/d507-firmware` branch (D507 factory read, `3.12.91`/`3.12.92`) is merged.
+  `3.12.92` is this repository's build, not a vendor version.
+- The iOS app recognises `3.12.95` by DIS plus a 28-window byte check covering all 235
+  changed bytes and runs the existing D507 gesture path (host hold kept, as the manifest
+  requires).
+- **Corrections to older sections:** RT12COL V10 was installed and used: the Gesture ↔
+  Health switch and app-side actions (Apple Music, Shortcuts) work; ring-sent HID keys,
+  media, scroll and swipes gave no working control. The revoked RT02CR unified V1
+  (`b1070bed…`) is now on `whip.flashing.REVOKED_IMAGE_REASONS` as well as the adapter's
+  deny-lists. Vendor images store a three-region SHA-256 (flags bit 0x80), not a stale one.
+- Nothing about CC07 changed: it is still lost.
+
+
 ## RT12COL V10 keyboard-primary HID maps — 2026-09-29
 
 V10 is an offline-only descriptor-order correction on top of V9. Read
