@@ -184,16 +184,21 @@ enum HandRenderer {
 /// A gesture animating on its own clock. The design's tile is 72×56.
 struct GestureTile: View {
     var gesture: GestureID
-    var theme: HandTheme = .dark
+    /// Nil follows the interface style.
+    var theme: HandTheme? = nil
+    /// The design's tile is 72 wide; larger widths redraw at full resolution.
+    var width: CGFloat = 72
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         TimelineView(.animation) { timeline in
             Canvas { ctx, size in
                 let t = timeline.date.timeIntervalSinceReferenceDate
-                HandRenderer.draw(&ctx, size: size, gesture: gesture, time: t, theme: theme)
+                HandRenderer.draw(&ctx, size: size, gesture: gesture, time: t,
+                                  theme: theme ?? (colorScheme == .dark ? .dark : .light))
             }
         }
-        .frame(width: 72, height: 56)
+        .frame(width: width, height: width * 56 / 72)
         // A <canvas> clips to its backing store; SwiftUI's Canvas does not, and the
         // forearm reaches well past the tile on the profile shots.
         .clipped()

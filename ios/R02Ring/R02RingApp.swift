@@ -13,7 +13,6 @@ struct R02RingApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: runtime.model)
-                .preferredColorScheme(.dark)   // the design is authored dark-first
                 .modelContainer(runtime.container)
         }
     }
@@ -52,6 +51,7 @@ struct RootView: View {
         }
         .environmentObject(model)
         .background(Tok.ink)
+        .preferredColorScheme(model.appearance.colorScheme)
         .ringOnboarding(manager: model.ringManager) {
             model.connectCandidate()
         }
