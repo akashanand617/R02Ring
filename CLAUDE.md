@@ -2,7 +2,8 @@
 
 **New here (person or agent)? Read [docs/START_HERE.md](docs/START_HERE.md) first.** It is
 the current summary: ring status, phone and Mac setup, tests, the firmware adapter
-workflow and the device rules. To add a ring family, follow
+workflow and the device rules. Agents: use the `r02-ring` skill
+(`.claude/skills/r02-ring/`) for any ring task. To add a ring family, follow
 [docs/FAMILY_ROADMAP.md](docs/FAMILY_ROADMAP.md). The sections below are a dated log, newest first; where
 they conflict, the newer section wins.
 

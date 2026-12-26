@@ -1,6 +1,8 @@
 # Start here
 
 The one page to read before working on R02Ring, whether you are a person or an agent.
+Agents: the project skill [`.claude/skills/r02-ring`](../.claude/skills/r02-ring/SKILL.md) packages
+this knowledge with step-by-step procedures and helper scripts for every ring task.
 It covers what works today, how to put the app on a phone, how to test with or without
 a ring, how firmware is built and flashed, and the rules that keep rings alive. Details
 live in the linked documents; `CLAUDE.md` / `AGENTS.md` are the long chronological log.
